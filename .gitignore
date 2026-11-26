@@ -14,3 +14,5 @@ libs/
 *.log
 libs/
 build-last.log
+# 原版 TD 源码参考资料 (clone, 只读)
+ref-td-src/

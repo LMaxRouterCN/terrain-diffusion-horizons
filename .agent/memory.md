@@ -827,3 +827,30 @@ tag: PokerAgent, exec指令, 坑, 技巧, TDH项目
 2026-11-26 TDH README 核查结案: A/B/D/E/F 已修(README 13处+TdConfig 3处注释+两配置表重排对齐)。mods.toml DH 依赖 max 裁决 "[3,)" 无上界(原话"3以上就行,9.4不要了"; 坑史: 上界2.4曾挡DH3.3.3开机)。跨会话技术事实: (1)配置读取=游戏启动时一次, 改动需重启游戏生效; (2)surface_blend_depth 只对 beard 系结构(surfaceHint 标记, 路/农田)生效, none/bury 真埋不换色; (3)useBiomeSurface=false 时花草色斑连带全灭(链: biomeIdx null→fallback 无 flower); (4)decoration_max_detail_level 调大无效, TDH 只对 dl0 供数据, 负值=关装饰。G 未结: README L29"水面没有植物/树顶不积雪"需进游戏实测(L4 三态水背景+writtenTops+亮度放行部件已齐)。
 tag: TDH项目, 案卷, 勘误, 结案
 <!-- END:177 -->
+<!-- ID:178 -->
+TDH v1.0.0 发布案卷·结案 2026-11-26:
+url=github.com/LMaxRouterCN/terrain-diffusion-horizons/releases/tag/v1.0.0 (title v1.0.0, 正式版非draft非pre, asset=terrain-diffusion-horizons-1.0.0+1.20.1+forge-20261126112056.jar 88714B)。
+四commit+tag已推(808c319..8e826f6): 04f9eb0 fix两案(河床mix64/冻河snow_block) / dd75bf8 build(1.0.0+命名配方) / 267f2f8 docs(GOAL-PLAN案卷) / 8e826f6 chore(.agent)。
+命名配方落地TDH build.gradle尾(移植fork L228-251): reobfJar产物名=terrain-diffusion-horizons-<版本>+1.20.1+forge-<yyyyMMddHHmmss>.jar, 时间戳只进文件名不进version/MANIFEST/mods.toml(实证三者=1.0.0), Provider惰性求值+rootProject.ext守卫缓存。
+构建38s绿(schtasks tdhbuild20261126a, 四件套+在线); notes双语玩家语言+旧LOD缓存提醒+compare链接; TEST mods活跃jar唯一=1.0.0。
+两案未实测直发(max裁决); 悬: G案(README L29水面无植物/树顶无积雪)进游戏验证pending。
+坑两条: ①sleep指令不存在(指令名猜测反例, 未知指令先@@help) ②退役改名撞同日.bak现名(Rename-Item报错非静默, 换后缀.bak-20261126-v100自愈; 今后批量退役先列现存防撞)。
+tag: TDH项目, terrain-diffusion-horizons, 发布, 案卷, 结案
+<!-- END:178 -->
+<!-- ID:179 -->
+Modrinth API 用 get 指令裸拉会撑爆上下文(2026-11-27 TDH迁移时实证,一次三个get把回执干爆):/v2/project/{id} 回执含 body/gallery/description 超长 JSON,version 列表是全量数组。以后查 Modrinth 一律走 exec + Invoke-RestMethod 做字段投影(Select-Object name,version_number,game_versions,loaders),version 接口可加 ?limit=N 截断。凡预期回执超长的 HTTP 查询都先投影再取回。
+tag: API坑, Modrinth, 坑
+<!-- END:179 -->
+<!-- ID:180 -->
+TDF (LMaxs Terrain Diffusion fork) 状态模型 (max 2026-11-27 口述): TDF 非整块冻结,按版本分支走 — fork 新功能面 (RiverTerrainData 水系/begin-endFarLookup/TerrainBiomeRegistry keyForIndex/isTerrainDiffusionWorldActive) 只存在于 1.20.1-forge 分支; 其他版本分支仍有 bug 且无这些新功能; max 自述"我也说不清楚",按运行期探测对待。
+设计含义: TDH 桥哨兵 = LocalTerrainProvider$RiverTerrainData 类存在性; TDF 其他分支装了 → 哨兵缺失 → 自动原版路 = 正确行为 (该分支本无水系)。哨兵自治覆盖: 原版各版本/TDF其他分支/TDF未来回填/水文将来进原版。
+README 宿主推荐表 (落文档时用): 1.20.1-forge = 原版2.3.0 或 TDF (TDF有河流); 其余五节点 = 推荐原版 2.3.0 (TDF 其他分支有 bug)。
+tag: tdf状态, terrain-diffusion-fork, TDH项目, td情报
+<!-- END:180 -->
+<!-- ID:181 -->
+长期待办两条 (max 2026-11-27 指定, 涉及 TDF 与 TDH 两项目联动):
+① TDF: 新建专门的空哨兵类 (供 TDH 探测, 取代当前的 LocalTerrainProvider$RiverTerrainData 临时哨兵)
+② TDF: 移植完其他版本分支后, TDH 的桥反射实现退役, 换编译期直连 (桥接口稳定设计, 5 调用点零改动, 反射隔离在 TdHostBridge 内部)
+触发时机: TDF 跨版本移植任务启动时 (搜 tdf状态 / 长期待办 命中)
+tag: tdf状态, TDH项目, 长期待办, terrain-diffusion-fork, 反射退役
+<!-- END:181 -->
