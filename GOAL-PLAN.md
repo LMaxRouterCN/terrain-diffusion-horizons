@@ -659,3 +659,17 @@ W 必修 / A1 必修 / A2 必修 / B1 建议保 / B2 倾向改 / B3 倾向改 / 
 ## [2026-11-27] 1.1.0 迁移设计案落盘
 
 侦察全收官（TD/DH jar API 面 javap 实锚、LogFilter 骨架全读、DH 22 类三版本零漂移实证），设计案落盘 **docs/migration-1.1.0-design.md**：构建骨架照抄 LogFilter v6，TD 依赖全面反射化（TdHostBridge，哨兵=RiverTerrainData 类存在性），DH 直连保留，五节点跑原版 TD 降级路。决策面板 D1-D6（vcsVersion/软依赖/水段降级深度/发布流/节奏/forge 版本锚）待 max 拍板后开工。
+## 2026-11-27 · Phase A 收官 — stonecutter 迁移 1.1.0 (编译 + 出包双闭环)
+
+- commit 2734ce7: Phase A 反射桥手术 (td/ 桥包三新件 + Bootstrap + platform/forge/ForgeMod + dh/ 6 文件桥化 + 主类退役, 12 files +585/-87)
+- commit c5776de: javadoc 六处注释裸 < 转义 &lt; (4 files +7/-7)
+- 编译面: 烟测#14 compileJava 全绿 — 34 个 com.github.xandergos.* 错误清零, 编译期 TD 依赖归零 (design 4.2)
+- 出包面: build#19 buildAndCollect 全链绿 (18s): compileJava - javadoc - javadocJar - reobfJar - sourcesJar - assemble - check; 三 jar 收集根 build/libs/1.1.0-SNAPSHOT/ (SRG 分发 99485B / javadoc 245KB / sources 90KB)
+- 部署: SRG 分发 jar 已入 TEST mods (MD5 51C41C7D... 双端一致; 旧 v1.0.0 转存 .bak-20261127-v110; TDF fork + DH 3.3.3 在场)
+
+过程三案:
+1. TdConfig 手术笔误: 行级合并的字段名提取 bug 产出 "Path = = null;" 三行 (34 错误降到 6), 按编译输出原文逐行修复。教训: 修复 pattern 必须先读错误原文, 勿凭记忆重建。
+2. javadoc 门: 真因仅 6 处注释裸 < (malformed HTML); 其余 96 条 doclint 诊断实为 warning 不阻塞 (javadoc @options + 英文 locale 复现: 修前 error=6, 修后 0, exit=0)。中文构建 log 的 "错误:" 字样是 locale 显示烟雾。96 条 warning 处置待 max (建议 Phase D 发布前统一还债, 或容忍 — javadoc 为开发文档不进玩家视野)。
+3. build#17/#18 死案: bat 注释行含中文, cmd.exe 以 GBK 解析 UTF-8 字节流时破坏后续 set 行, TD_MIRROR 静默丢失 - td-mirror init 不激活 - NFRT (neoform-runtime) 解析直连 maven.neoforged.net (DNS 污染, IP 每次查询都变) refused。纯 ASCII rem 重写 bat 后 #19 全绿 (mirror print 15 行)。铁律: bat 一律纯 ASCII。
+
+待办: [待 max] 开机 TEST 验收 (Phase A 终验收): ①TD 桥能力=TDF_FULL ②壳启动 ③DH 兼容挂钩 ④生成器注册 ⑤LOD 渲染 TDF 地形。latest.log 为 GBK 编码; 建议新世界或清 saves/<世界>/data/DistantHorizons.sqlite (含 -wal/-shm 伴随文件)。
