@@ -1,8 +1,8 @@
 package com.lmaxrouter.terraindiffusionhorizons.dh;
 
-import com.github.xandergos.terraindiffusionmc.world.WorldScaleManager;
+import com.lmaxrouter.terraindiffusionhorizons.td.TdHostBridge;
 import com.lmaxrouter.terraindiffusionhorizons.TdConfig;
-import com.lmaxrouter.terraindiffusionhorizons.TerrainDiffusionHorizons;
+import com.lmaxrouter.terraindiffusionhorizons.Bootstrap;
 import com.lmaxrouter.terraindiffusionhorizons.dh.lane.LaneManagers;
 import com.lmaxrouter.terraindiffusionhorizons.dh.structure.StructureSetParams;
 import com.lmaxrouter.terraindiffusionhorizons.dh.structure.TdStructureAssembleCore;
@@ -44,10 +44,16 @@ public final class DhCompat {
     private DhCompat() {
     }
 
-    /** 双宿主在场时由主类调用 (S2a 既有入口, 签名不变). */
+    /** Bootstrap.boot 调用 (platform 壳构造期); 在场裁判 = 桥 + Bootstrap NoClassDefFoundError 兜底. */
     public static void register() {
+        // [1.1.0] TD 在场裁判入桥 (design 4.3, ModList 检测退役); DH 在场性由 Bootstrap 的
+        // NoClassDefFoundError 兜底承担 — 双宿主语义与 v1.0.0 主类等价
+        if (TdHostBridge.get().capability() == TdHostBridge.Capability.ABSENT) {
+            Bootstrap.LOG.info("Terrain Diffusion 不在场, 兼容层闲置 (这是设计内行为, 非错误)");
+            return;
+        }
         if (!TdConfig.get().enabled) {
-            TerrainDiffusionHorizons.LOG.info("TDH 配置禁用, 不注册 DH 生成器");
+            Bootstrap.LOG.info("TDH 配置禁用, 不注册 DH 生成器");
             return;
         }
         // 匿名子类只 override onLevelLoad; fireEvent 是 final, removeAfterFiring 用 default (持续监听)
@@ -79,7 +85,7 @@ public final class DhCompat {
         LaneManagers.features().addCore(TdStructureAssembleCore.INSTANCE);
         LaneManagers.structure().setRefreshHook(DhRefreshHook.INSTANCE);
         LaneManagers.features().setRefreshHook(DhRefreshHook.INSTANCE);
-        TerrainDiffusionHorizons.LOG.info("DH 兼容层已挂钩 (LevelLoad/Unload 事件监听中)");
+        Bootstrap.LOG.info("DH 兼容层已挂钩 (LevelLoad/Unload 事件监听中)");
     }
     /** LevelLoad 回调: 守卫链 + 注册 + 车道数据面装配 (跑在 DH 事件线程). */
     private static void onLevel(IDhApiLevelWrapper levelWrapper) {
@@ -89,14 +95,14 @@ public final class DhCompat {
             return;
         }
         // TD 世界判定: 非 TD 世界让行给 DH 原生生成链
-        if (!WorldScaleManager.isTerrainDiffusionWorldActive()) {
-            TerrainDiffusionHorizons.LOG.info("[{}] 非 TD 世界, 跳过生成器注册", dim);
+        if (!TdHostBridge.tdActive()) {
+            Bootstrap.LOG.info("[{}] 非 TD 世界, 跳过生成器注册", dim);
             return;
         }
         // seed 捕获: LevelLoad 时 ServerLevel 已就绪 (S1 案卷); 取不得则放弃注册
         Object mcLevel = levelWrapper.getWrappedMcObject();
         if (!(mcLevel instanceof ServerLevel serverLevel)) {
-            TerrainDiffusionHorizons.LOG.warn("[{}] 原生 level 不可得 ({}), 跳过注册", dim, mcLevel);
+            Bootstrap.LOG.warn("[{}] 原生 level 不可得 ({}), 跳过注册", dim, mcLevel);
             return;
         }
         long worldSeed = serverLevel.getSeed();
@@ -112,7 +118,7 @@ public final class DhCompat {
         TdDhWorldGenerator generator = new TdDhWorldGenerator(levelWrapper, worldSeed);
         // DhApiResult 吞返回值打日志, 注册失败可见 (重复注册/无效 level 等场景)
         var result = DhApi.worldGenOverrides.registerWorldGeneratorOverride(levelWrapper, generator);
-        TerrainDiffusionHorizons.LOG.info("[{}] TDH 生成器注册完成 (seed={}): {}", dim, worldSeed, result);
+        Bootstrap.LOG.info("[{}] TDH 生成器注册完成 (seed={}): {}", dim, worldSeed, result);
     }
 
     /**
@@ -143,16 +149,16 @@ public final class DhCompat {
             try (BufferedReader reader = e.getValue().openAsReader()) {
                 p = StructureSetParams.parse(reader);
             } catch (Exception ex) {
-                TerrainDiffusionHorizons.LOG.warn("structure_set 读取失败, 跳过 {}: {}", name, ex.toString());
+                Bootstrap.LOG.warn("structure_set 读取失败, 跳过 {}: {}", name, ex.toString());
                 continue;
             }
             if (p == null) {
-                TerrainDiffusionHorizons.LOG.warn("structure_set 非 random_spread 或参数坏, 跳过: {}", name);
+                Bootstrap.LOG.warn("structure_set 非 random_spread 或参数坏, 跳过: {}", name);
                 continue;
             }
             table.put(name, p);
         }
-        TerrainDiffusionHorizons.LOG.info("撒点参数装配: {} 个集合 [{}]", table.size(), String.join(", ", table.keySet()));
+        Bootstrap.LOG.info("撒点参数装配: {} 个集合 [{}]", table.size(), String.join(", ", table.keySet()));
         return table;
     }
 }

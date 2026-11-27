@@ -1,8 +1,8 @@
 package com.lmaxrouter.terraindiffusionhorizons.dh;
 
-import com.github.xandergos.terraindiffusionmc.biome.TerrainBiomeRegistry;
-import com.github.xandergos.terraindiffusionmc.pipeline.LocalTerrainProvider;
-import com.github.xandergos.terraindiffusionmc.world.HeightConverter;
+import com.lmaxrouter.terraindiffusionhorizons.td.TdHostBridge;
+import com.lmaxrouter.terraindiffusionhorizons.td.TdRiverTile;
+
 import com.lmaxrouter.terraindiffusionhorizons.TdConfig;
 import com.lmaxrouter.terraindiffusionhorizons.dh.lane.LaneManagers;
 import com.lmaxrouter.terraindiffusionhorizons.dh.lane.LanePayload;
@@ -146,8 +146,8 @@ public class TdDhWorldGenerator implements IDhApiWorldGenerator {
             return;
         }
         // 守卫 3: seed 一致性 (TD 管线换种子窗口期, 静默错数据比缺数据更糟)
-        if (LocalTerrainProvider.getSeed() != expectedSeed) {
-            LOG.warn("seed 不符 (TD={} 期望={}), 跳过本数据源", LocalTerrainProvider.getSeed(), expectedSeed);
+        if (TdHostBridge.seed() != expectedSeed) {
+            LOG.warn("seed 不符 (TD={} 期望={}), 跳过本数据源", TdHostBridge.seed(), expectedSeed);
             return;
         }
         // ==== [B1] 车道骨架占位: cores 空表全短路, 行为与 A 批完全一致 ====
@@ -164,9 +164,9 @@ public class TdDhWorldGenerator implements IDhApiWorldGenerator {
         // [长期记忆: 126] L1 虚拟树格按 max 2026-11-18 裁决整块退役 (L4 装饰车道同源落地, 2026-11-25 执行);
         // vegetationColoring = 花草色斑层, 不受影响.
         int[] b = TdLodTranslator.dataSourceBlockBounds(posX, posZ, detailLevel, cols);
-        LocalTerrainProvider.RiverTerrainData data;
+        TdRiverTile data;
         try {
-            data = LocalTerrainProvider.getRiverTerrainData(b[0], b[1], b[2], b[3], withBiomes);
+            data = TdHostBridge.riverTile(b[0], b[1], b[2], b[3], withBiomes);
         } catch (Exception e) {
             LOG.warn("TD 查询失败 [i1={},j1={},i2={},j2={}]: {}", b[0], b[1], b[2], b[3], e.toString());
             return;
@@ -194,7 +194,7 @@ public class TdDhWorldGenerator implements IDhApiWorldGenerator {
         int minY = levelWrapper.getMinHeight();
         int dataBottom = 0; // 相对语义: 0 = 世界底 (主世界即绝对 -64); 地下不可见不写段, 与官方模板同构
         int maxY = levelWrapper.getMaxHeight() - minY; // 维度顶转相对 (主世界 320-(-64) = 384)
-        int seaTop = clampY(HeightConverter.convertToMinecraftHeight((short) 0) - minY, dataBottom, maxY); // [O] 海平面 (convert(0)=63): 海洋列水段顶, 循环外常量
+        int seaTop = clampY(TdHostBridge.convertHeight((short) 0) - minY, dataBottom, maxY); // [O] 海平面 (convert(0)=63): 海洋列水段顶, 循环外常量
         int blendDepth = TdConfig.get().structureSurfaceBlendDepth; // [C批·B案] 贴地换色深度 (负 = 整案关闭)
         int width = data.width;               // TD 数组宽 = X 向块数
         float[] elev = data.elevation;        // 海拔米 (行主序 idx = z*width + x)
@@ -230,7 +230,7 @@ public class TdDhWorldGenerator implements IDhApiWorldGenerator {
             for (int z = 0; z < cols; z++) {
                 int idx = TdLodTranslator.sampleIndex(x, z, width);
                 // 案①: convert() = 第一个空气 y (density 函数/mixin/FeaturePlacer 五证合一), topY 同语义直接用, 不再 +1
-                int solidTop = clampY(HeightConverter.convertToMinecraftHeight((short) elev[idx]) - minY, dataBottom, maxY); // -minY: 绝对 y 转相对 [长期记忆: 095]
+                int solidTop = clampY(TdHostBridge.convertHeight((short) elev[idx]) - minY, dataBottom, maxY); // -minY: 绝对 y 转相对 [长期记忆: 095]
                 int coverTop = solidTop;
                 // [W] waterMask 为 0-255 强度: <8 是边缘抗锯齿格 (TD chunk 侧同样跳过); NaN 液面一并防御
                 int strength = waterMask != null ? (waterMask[idx] & 0xFF) : 0;
@@ -240,7 +240,7 @@ public class TdDhWorldGenerator implements IDhApiWorldGenerator {
                 boolean waterCol = false;
                 // 水体列一 (fluvial 河流): 液面高于地形才成池 (液面 <= 地形视为无水, TD chunk 同语义)
                 if (fluvialCol) {
-                    int waterTop = clampY(HeightConverter.convertToMinecraftHeight((short) waterSurf[idx]) - minY, dataBottom, maxY); // 案①同修: 同语义不加 1
+                    int waterTop = clampY(TdHostBridge.convertHeight((short) waterSurf[idx]) - minY, dataBottom, maxY); // 案①同修: 同语义不加 1
                     if (waterTop > coverTop) {
                         coverTop = waterTop;
                         waterCol = true;
@@ -579,7 +579,7 @@ public class TdDhWorldGenerator implements IDhApiWorldGenerator {
     private ColumnStyle resolveStyle(short biomeIndex) {
         String key;
         try {
-            key = TerrainBiomeRegistry.instance().keyForIndex(biomeIndex);
+            key = TdHostBridge.biomeKey(biomeIndex);
         } catch (Exception e) {
             return fallbackStyle;
         }

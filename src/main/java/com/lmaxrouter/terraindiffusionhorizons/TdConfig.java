@@ -3,7 +3,6 @@ package com.lmaxrouter.terraindiffusionhorizons;
 import com.electronwill.nightconfig.core.Config;
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.electronwill.nightconfig.toml.TomlFormat;
-import net.minecraftforge.fml.loading.FMLPaths;
 import org.slf4j.Logger;
 
 import java.nio.file.Files;
@@ -26,14 +25,22 @@ import java.util.Map;
 public final class TdConfig {
 
     /** 配置目录: 与主模组 (terrain-diffusion-mc) 同住. */
-    private static final Path CONFIG_DIR =
-            FMLPaths.CONFIGDIR.get().resolve("terrain-diffusion-mc");
+    private static volatile Path CONFIG_DIR = null;
     /** 配置文件. */
-    private static final Path CONFIG_PATH =
-            CONFIG_DIR.resolve("terrain-diffusion-horizons.toml");
+    private static volatile Path CONFIG_PATH = null;
     /** 旧版 JSON 配置 (Gson 时代), 检出提示手动迁移; 不自动迁移不删 (处置归 max). */
-    private static final Path LEGACY_JSON_PATH =
-            FMLPaths.CONFIGDIR.get().resolve("terraindiffusionhorizons.json");
+    private static volatile Path LEGACY_JSON_PATH = null;
+
+    /** platform 壳构造期注入游戏实例 config 目录 (Bootstrap.boot 前置, 幂等).
+     *  loader 无关化: FMLPaths 只存在于 platform 壳层 (design 4.4). */
+    public static synchronized void inject(Path gameConfigDir) {
+        if (CONFIG_DIR != null) {
+            return;
+        }
+        CONFIG_DIR = gameConfigDir.resolve("terrain-diffusion-mc");
+        CONFIG_PATH = CONFIG_DIR.resolve("terrain-diffusion-horizons.toml");
+        LEGACY_JSON_PATH = gameConfigDir.resolve("terraindiffusionhorizons.json");
+    }
 
     // ---- 配置字段 (与 TOML 键一一对应; 默认值 = 字段初始化值) ----
 
@@ -112,7 +119,7 @@ public final class TdConfig {
     }
 
     private static TdConfig load() {
-        Logger log = TerrainDiffusionHorizons.LOG;
+        Logger log = Bootstrap.LOG;
         // 旧 JSON 检出: 提示手动迁移 (无自动迁移 — 无存量用户; 旧文件保留, 处置归 max)
         if (Files.isRegularFile(LEGACY_JSON_PATH)) {
             log.info("检出旧版 JSON 配置 {} (弃用中), 新配置在 {}; 手改值请自行迁移",

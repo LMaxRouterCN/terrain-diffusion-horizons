@@ -1,7 +1,7 @@
 package com.lmaxrouter.terraindiffusionhorizons.dh.structure;
 
-import com.github.xandergos.terraindiffusionmc.pipeline.LocalTerrainProvider;
-import com.github.xandergos.terraindiffusionmc.pipeline.LocalTerrainProvider.HeightmapData;
+import com.lmaxrouter.terraindiffusionhorizons.td.TdHostBridge;
+import com.lmaxrouter.terraindiffusionhorizons.td.TdHeightmapTile;
 import com.lmaxrouter.terraindiffusionhorizons.TdConfig;
 import it.unimi.dsi.fastutil.ints.IntArraySet;
 import it.unimi.dsi.fastutil.ints.IntSet;
@@ -76,7 +76,7 @@ public final class TdBiomeDecorator {
      */
     public static void decorateRegion(TdStructureContext.Snapshot ctx, TdSilentLevel level,
                                       long worldSeed, int rMinCx, int rMinCz, int rMaxCx, int rMaxCz,
-                                      HeightmapData waterData) {
+                                      TdHeightmapTile waterData) {
         int minCx = rMinCx - DECORATION_PAD_CHUNKS;
         int minCz = rMinCz - DECORATION_PAD_CHUNKS;
         int maxCx = rMaxCx + DECORATION_PAD_CHUNKS;
@@ -112,7 +112,7 @@ public final class TdBiomeDecorator {
      * 纯拷贝 — 修方格错树 (近似高度场两值交替跨树位; vanilla 距离消失 = 渲染权顶替
      * 非修复, 冷 tile 不驻留为根因). 返回值兼作方案 2 水背景燃料; null = 调用方回退旧路径.
      */
-    public static HeightmapData prefetchDecorationHeightmap(
+    public static TdHeightmapTile prefetchDecorationHeightmap(
             int rMinCx, int rMinCz, int rMaxCx, int rMaxCz) {
         if (!TdConfig.get().decorationPrefetch) return null;
         // 装饰窗 (与 decorateRegion 同式, DECORATION_PAD_CHUNKS 单点), 上界排他
@@ -122,7 +122,7 @@ public final class TdBiomeDecorator {
         int x1e = (rMaxCx + DECORATION_PAD_CHUNKS + 1) << 4;
         try {
             // fetchHeightmap(i=Z 低, j=X 低, i=Z 高排他, j=X 高排他) — RiverDecorator 同式
-            return LocalTerrainProvider.getInstance().fetchHeightmap(z0, x0, z1e, x1e);
+            return TdHostBridge.heightmap(z0, x0, z1e, x1e);
         } catch (Exception e) {
             // LOD 容错: 预取失败不杀车道, 装饰回退旧近似路径
             LOG.warn("[decorate] heightmap prefetch 失败 region[({},{})..({},{})]: {}",

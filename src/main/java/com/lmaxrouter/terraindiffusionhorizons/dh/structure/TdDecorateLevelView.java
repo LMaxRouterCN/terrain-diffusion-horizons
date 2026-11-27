@@ -1,8 +1,8 @@
 package com.lmaxrouter.terraindiffusionhorizons.dh.structure;
 
-import com.github.xandergos.terraindiffusionmc.pipeline.LocalTerrainProvider.HeightmapData;
-import com.github.xandergos.terraindiffusionmc.world.HeightConverter;
-import com.github.xandergos.terraindiffusionmc.world.ScaledAltitude;
+import com.lmaxrouter.terraindiffusionhorizons.td.TdHeightmapTile;
+import com.lmaxrouter.terraindiffusionhorizons.td.TdHostBridge;
+
 import com.lmaxrouter.terraindiffusionhorizons.TdConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -80,7 +80,7 @@ public final class TdDecorateLevelView implements WorldGenLevel {
      *  共享常量, 源锚定 TerrainDiffusionRiverDecorator L16). */
     private static final int FLUVIAL_MIN_MASK = 8;
     /** [L4·方案2] 水背景数据 (prefetch 窗内三态源); null = 无数据, 全列回退旧两态. */
-    private final HeightmapData waterData;
+    private final TdHeightmapTile waterData;
     /** waterData 窗原点 (块, Z 向); 与 writableBox 同界 (prefetch 同公式). */
     private final int dataMinZ;
     /** waterData 窗原点 (块, X 向). */
@@ -89,7 +89,7 @@ public final class TdDecorateLevelView implements WorldGenLevel {
     private final boolean waterBackground;
 
     TdDecorateLevelView(TdSilentLevel delegate, BoundingBox writableBox,
-                        HeightmapData waterData, int dataMinZ, int dataMinX) {
+                        TdHeightmapTile waterData, int dataMinZ, int dataMinX) {
         this.delegate = delegate;
         this.writableBox = writableBox;
         this.waterData = waterData; // [L4·方案2] 可 null (prefetch 关/失败) = 全列回退旧两态
@@ -137,7 +137,7 @@ public final class TdDecorateLevelView implements WorldGenLevel {
             if (dz >= 0 && dz < waterData.height && dx >= 0 && dx < waterData.width) {
                 short bedMetres = waterData.heightmap[dz][dx];
                 // 方块 Y = convert(米) - 1 (RiverDecorator L48 同式: convert 返回首自由格)
-                int bedTop = HeightConverter.convertToMinecraftHeight(bedMetres) - 1;
+                int bedTop = TdHostBridge.convertHeight(bedMetres) - 1;
                 int waterTop = surfaceWaterBlockY(dz, dx); // [L4·修复1] 水顶算术单点维护 (getHeight 分流共用)
                 if (y <= bedTop) return Blocks.GRASS_BLOCK.defaultBlockState();
                 if (waterTop != Integer.MIN_VALUE && y <= waterTop) {
@@ -160,11 +160,11 @@ public final class TdDecorateLevelView implements WorldGenLevel {
     private int surfaceWaterBlockY(int dz, int dx) {
         short bedMetres = waterData.heightmap[dz][dx];
         // 方块 Y = convert(米) - 1 (RiverDecorator L48 同式: convert 返回首自由格)
-        int bedTop = HeightConverter.convertToMinecraftHeight(bedMetres) - 1;
+        int bedTop = TdHostBridge.convertHeight(bedMetres) - 1;
         int waterTop = fluvialSurfaceBlockY(dz, dx, bedMetres);
-        if (waterTop == Integer.MIN_VALUE && bedTop < ScaledAltitude.SEA_LEVEL - 1) {
+        if (waterTop == Integer.MIN_VALUE && bedTop < TdHostBridge.seaLevel() - 1) {
             // 海平面型兜底: 床顶在海面下 -> 水面方块 = 海平面 - 1 (HeightConverter 语义 0 米 -> 63 首自由格)
-            waterTop = ScaledAltitude.SEA_LEVEL - 1;
+            waterTop = TdHostBridge.seaLevel() - 1;
         }
         return waterTop;
     }
@@ -181,10 +181,10 @@ public final class TdDecorateLevelView implements WorldGenLevel {
         }
         if (waterData.riverWater[dz][dx] < FLUVIAL_MIN_MASK) return Integer.MIN_VALUE;
         short surface = waterData.riverWaterSurface[dz][dx];
-        if (surface == HeightmapData.NO_FLUVIAL_WATER || surface < bedMetres) {
+        if (surface == TdHostBridge.noFluvialWater() || surface < bedMetres) {
             return Integer.MIN_VALUE;
         }
-        return HeightConverter.convertToMinecraftHeight(surface) - 1;
+        return TdHostBridge.convertHeight(surface) - 1;
     }
 
     @Override

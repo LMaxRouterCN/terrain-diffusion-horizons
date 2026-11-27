@@ -1,7 +1,7 @@
 package com.lmaxrouter.terraindiffusionhorizons.dh.structure;
 
-import com.github.xandergos.terraindiffusionmc.pipeline.LocalTerrainProvider;
-import com.github.xandergos.terraindiffusionmc.pipeline.LocalTerrainProvider.HeightmapData;
+import com.lmaxrouter.terraindiffusionhorizons.td.TdHostBridge;
+import com.lmaxrouter.terraindiffusionhorizons.td.TdHeightmapTile;
 import com.lmaxrouter.terraindiffusionhorizons.TdConfig;
 import com.lmaxrouter.terraindiffusionhorizons.dh.lane.LaneCore;
 import com.lmaxrouter.terraindiffusionhorizons.dh.lane.LanePayload;
@@ -92,12 +92,12 @@ public final class TdStructureAssembleCore implements LaneCore {
         // [L4·排障·方案1] 装饰窗 prefetch (far-lookup 会话外! 会话内冷 tile 只出近似数据
         // 且无水数组): 冷 tile 在此走真推理并驻留, 装饰期 mixin 高度查询全走 resident 纯拷贝
         // (修方格错树). 返回 data 兼作方案 2 水背景燃料; null (关/失败) = 回退旧路径.
-        HeightmapData decorData = decorate
+        TdHeightmapTile decorData = decorate
                 ? TdBiomeDecorator.prefetchDecorationHeightmap(rMinX, rMinZ, rMaxX, rMaxZ)
                 : null;
         // far-lookup 会话: 高度采样走 coarse 捷径 (ThreadLocal 计数器, 车道线程自洽
         // [LocalTerrainProvider 实证]; 与 /locate 结构搜索同机制)
-        LocalTerrainProvider.beginFarLookup();
+        TdHostBridge.beginFarLookup();
         try {
             int assembled = 0;
             for (StructureHit hit : hits) {
@@ -120,7 +120,7 @@ public final class TdStructureAssembleCore implements LaneCore {
                         detailLevel, posX, posZ, hits.size(), assembled, segments.size());
             }
         } finally {
-            LocalTerrainProvider.endFarLookup();
+            TdHostBridge.endFarLookup();
         }
         return segments;
     }
