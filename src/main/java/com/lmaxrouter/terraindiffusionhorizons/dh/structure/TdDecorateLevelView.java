@@ -61,7 +61,7 @@ import java.util.function.Predicate;
  * 读 (getBlockState/getFluidState/isStateAtPosition/isFluidAtPosition) =
  * 写入优先 (peekChunk 段内非 air 真值), 空读回退三态水背景 [L4·排障·方案2: 数据窗内 =
  * 床下草 / 水柱 (fluvial 场, 海平面兜底) / 水上空气 — 修湖上浮树浮花 (旧两态把湖床
- * 报草地骗过 would_survive); 窗外/无数据/关 = 旧两态 y < envH 草 [裁决 §3.3:
+ * 报草地骗过 would_survive); 窗外/无数据/关 = 旧两态 y &lt; envH 草 [裁决 §3.3:
  * would_survive / shouldSnow 保活; envH = TD 高度场 (装饰前地形; prefetch 驻留后
  * 走 resident 真值); 表面方块特异性折损登记 §4
  * (沙漠仙人掌/死灌木要 sand, 红树要 mud — TEST 后按 biome 查 TdSurfaceBlockMap 升级)];

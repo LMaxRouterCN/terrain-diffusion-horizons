@@ -361,7 +361,7 @@ public final class TdSilentLevel implements WorldGenLevel, BiomeManager.NoiseBio
     /**
      * [L4·修复2] 分层光值 (世界生成期语义): SKY = 15 (满昼光), BLOCK = 0 (proto 世界无方块光源).
      * 消费者实证 (85,670 次 UOE): SnowAndFreeze -> shouldSnow/shouldFreeze 前置
-     * getBrightness(BLOCK, pos) < 10, 0 < 10 放行冷区雪/冰判定 (此前 UOE 击杀整个 feature).
+     * getBrightness(BLOCK, pos) &lt; 10, 0 &lt; 10 放行冷区雪/冰判定 (此前 UOE 击杀整个 feature).
      * 与 getRawBrightness = max(0, 15-amount) / getSkyDarken() = 0 / getShade() = 1.0f
      * 同族 "剪影无光照"; getLightEngine 保持 UOE 绊线 (未实证调用者继续 crash 驱动).
      */

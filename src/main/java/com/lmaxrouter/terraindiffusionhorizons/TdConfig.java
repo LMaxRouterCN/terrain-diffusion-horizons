@@ -78,7 +78,7 @@ public final class TdConfig {
     /** [structure] 列折叠段数上限 (C-light 多段折叠; 1 = 旧单段行为 = 配置级回滚; 小 = 省 FPS). */
     public int structureColumnSegments = 6;
 
-    /** [structure] 贴地换色深度 (B 案: 埋地结构顶段距地表 <= 此值时表面 1 格换结构块色; 负 = 关闭). */
+    /** [structure] 贴地换色深度 (B 案: 埋地结构顶段距地表 &lt;= 此值时表面 1 格换结构块色; 负 = 关闭). */
     public int structureSurfaceBlendDepth = 3;
 
     /** [features] 地物车道总开关 (vanilla 群系装饰复刻, L4; L1 花草色斑是同步快路径, 开关在 [vegetation] 段). */
@@ -97,7 +97,7 @@ public final class TdConfig {
     public boolean decorationPrefetch = true;
 
     /** [L4·排障] 装饰三态水背景 (方案2): 数据窗内背景 = 床下草/水柱/水上空气 (修湖上浮树浮花);
-     *  false = 回退旧两态 (y < envH 草). 依赖 prefetch 数据, prefetch 关闭时此开关无效. */
+     *  false = 回退旧两态 (y &lt; envH 草). 依赖 prefetch 数据, prefetch 关闭时此开关无效. */
     public boolean decorationWaterBackground = true;
 
     // ---- 加载与播种 ----

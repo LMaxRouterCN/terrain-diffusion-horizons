@@ -57,7 +57,7 @@ public record StructureSetParams(int spacing, int separation, int salt, float fr
 
     /**
      * json Reader -> 参数; 非 random_spread 型或坏数据返回 null (调用方跳过该集合).
-     * spacing <= separation 判坏: 与 vanilla validate 同款校验
+     * spacing &lt;= separation 判坏: 与 vanilla validate 同款校验
      * ("Spacing has to be larger than separation" [字节码 lambda$validate$1]).
      * [L3] structures[] 一并解析; 空/全无效 entry 名单返回 null (vanilla validate:
      * 集合至少一 entry, 同义拒).
