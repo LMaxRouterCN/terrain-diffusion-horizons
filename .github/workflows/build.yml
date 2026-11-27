@@ -1,0 +1,41 @@
+name: build
+# push 限定 master + 迁移分支 (tag push 走 release.yml, 不双触发)
+# push restricted to master + migration branches; tag pushes go to release.yml.
+on:
+  push:
+    branches: [ master, "migration/**" ]
+  pull_request:
+
+jobs:
+  build:
+    name: Build Project
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: 'microsoft'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: wrapper
+
+      # libs/ 不入库: 编译期 DH jar 从 Modrinth 现场拉取 (脚本断言 toml 名 = 远端名)
+      - name: Fetch Distant Horizons jars
+        run: python3 scripts/fetch_dh_jars.py
+
+      - name: Build with Gradle
+        run: ./gradlew buildAndCollect --no-daemon --stacktrace --console=plain
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifacts
+          path: build/libs/

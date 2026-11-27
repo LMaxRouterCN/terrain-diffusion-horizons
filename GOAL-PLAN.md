@@ -655,3 +655,7 @@ W 必修 / A1 必修 / A2 必修 / B1 建议保 / B2 倾向改 / B3 倾向改 / 
 - 发布链: commit 四连 (fix/build/docs/chore) → tag v1.0.0 → push → gh release create (双语 notes + jar asset)。
 - TEST mods 换装 1.0.0 jar (旧 0.1.1 改 .bak 留档)。
 - 遗留: README L29 "水面没有植物" (G 案) 待进游戏实测。
+
+## [2026-11-27] 1.1.0 迁移设计案落盘
+
+侦察全收官（TD/DH jar API 面 javap 实锚、LogFilter 骨架全读、DH 22 类三版本零漂移实证），设计案落盘 **docs/migration-1.1.0-design.md**：构建骨架照抄 LogFilter v6，TD 依赖全面反射化（TdHostBridge，哨兵=RiverTerrainData 类存在性），DH 直连保留，五节点跑原版 TD 降级路。决策面板 D1-D6（vcsVersion/软依赖/水段降级深度/发布流/节奏/forge 版本锚）待 max 拍板后开工。

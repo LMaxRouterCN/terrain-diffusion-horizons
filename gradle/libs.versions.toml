@@ -1,0 +1,24 @@
+# 版本目录 (沿 LogFilter 实证锚点: 本地 gradle 缓存复用 + CI 全绿版本组合, 不单独升级)
+[versions]
+foojay = "1.0.0"
+stonecutter = "0.10-beta.1"
+mod-publish = "2.1.1"
+loomx = "0.4.1"
+neoforge-moddev = "2.0.147"
+serialization-json = "1.7.3"
+serialization-toml = "0.6.0"
+
+[libraries]
+mod-publish-plugin = { module = "me.modmuss50:mod-publish-plugin", version.ref = "mod-publish" }
+foojay-resolver = { module = "org.gradle.toolchains:foojay-resolver", version.ref = "foojay" }
+kikugie-stonecutter = { module = "dev.kikugie:stonecutter", version.ref = "stonecutter" }
+kikugie-loomx = { module = "dev.kikugie:loomx", version.ref = "loomx" }
+serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization-json" }
+serialization-toml = { module = "dev.eav.tomlkt:tomlkt", version.ref = "serialization-toml" }
+
+[plugins]
+loom-back-compat = { id = "dev.kikugie.loom-back-compat", version.ref = "loomx" }
+neoforged-moddev = { id = "net.neoforged.moddev", version.ref = "neoforge-moddev" }
+# legacyforge 与 moddev 同 artifact 同版本, forge 节点用 (marker 解析自 NeoForged maven, 仅 CI 兜底)
+legacyforge-moddev = { id = "net.neoforged.moddev.legacyforge", version.ref = "neoforge-moddev" }
+mod-publish-plugin = { id = "me.modmuss50.mod-publish-plugin", version.ref = "mod-publish" }

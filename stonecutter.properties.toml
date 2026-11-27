@@ -1,0 +1,79 @@
+# TDH 全局元数据 + 版本特化依赖表 (build-logic 构建期读取, 生成 fabric.mod.json / mods.toml / neoforge.mods.toml)
+# Global mod metadata + per-version dependency tables, consumed by build-logic at build time.
+[mod]
+id = "terraindiffusionhorizons"
+name = "Terrain Diffusion Horizons"
+# [关键] mod.group 必须取 Java 包根 (com.lmaxrouter.terraindiffusionhorizons),
+# 非 v1.0.0 gradle.properties 的 maven group (com.lmaxrouter) — LogFilter 踩坑:
+# entrypoints 拼错 = 运行期 ClassNotFound (2026-11-03 构建修复实证)
+group = "com.lmaxrouter.terraindiffusionhorizons"
+version = "1.1.0"
+channel_tag = ""
+description = """
+Distant Horizons LOD data source bridged from the Terrain Diffusion pipeline. Compatible with the Terrain Diffusion fork (full feature set) and upstream Terrain Diffusion (degraded mode: no river water surface / biome tint).
+把 Terrain Diffusion 地形管线桥接为 Distant Horizons 的远距 LOD 数据源。兼容 Terrain Diffusion fork（全功能）与原版 Terrain Diffusion（降级模式：无河流水面 / 群系色调）。
+"""
+authors = ["LMaxRouterCN"]
+contributors = []
+inception_year = "2026"
+license.name = "MPL-2.0"
+license.url = "https://www.mozilla.org/en-US/MPL/2.0/"
+license.dist = "repo"
+environment = "client_and_server"
+# 图标路径 (jar 根相对): pack.png (与 v1.0.0 一致)
+icon = "pack.png"
+sources_url = "https://github.com/LMaxRouterCN/terrain-diffusion-horizons"
+homepage_url = "https://github.com/LMaxRouterCN/terrain-diffusion-horizons"
+issues_url = "https://github.com/LMaxRouterCN/terrain-diffusion-horizons/issues"
+# dev 运行时 JVM 参数 (LogFilter 同款, 含 IgnoreUnrecognizedVMOptions 兜底, 低版本 JDK 自动忽略新选项)
+dev_jvm_args = [
+	"-XX:+IgnoreUnrecognizedVMOptions",
+	"-XX:+UseZGC",
+	"-XX:+HeapDumpOnOutOfMemoryError",
+	"-XX:HeapDumpPath=heapdump.hprof",
+	"-XX:+ShowCodeDetailsInExceptionMessages",
+	"-XX:+UseCompactObjectHeaders",
+	"-XX:+AlwaysPreTouch",
+	"-XX:+UseStringDeduplication",
+	"-Dfile.encoding=UTF-8"
+]
+
+[fabric]
+deps.fabric-loader = "0.19.2"
+deps.nightconfig = "3.6.7"
+# [TDH] 不依赖 fabric-api: 消费面仅 fabric-loader (ModInitializer) + 原版 MC 类;
+# DH/TD 自带各自的 fabric-api 需求声明, TDH manifest 不虚报依赖
+
+[fabric."1.20.1"]
+deps.minecraft = "1.20.1"
+deps.dh-jar = "DistantHorizons-3.3.3-1.20.1-fabric-forge.jar"
+
+[fabric."1.21.1"]
+deps.minecraft = "1.21.1"
+deps.dh-jar = "DistantHorizons-3.3.3-1.21.1-fabric-neoforge.jar"
+
+[fabric."1.21.11"]
+deps.minecraft = "1.21.11"
+deps.dh-jar = "DistantHorizons-3.3.3-1.21.11-fabric-neoforge.jar"
+
+[forge]
+deps.nightconfig = "3.6.7"
+
+[forge."1.20.1"]
+deps.minecraft = "1.20.1"
+# [D6 max 2026-11-27] 47.2.30: 与 v1.0.0 同链 (TDF 实测链); LogFilter 用 47.4.28 但 TDH 不跟
+deps.forge = "47.2.30"
+deps.dh-jar = "DistantHorizons-3.3.3-1.20.1-fabric-forge.jar"
+
+[neoforge]
+deps.nightconfig = "3.6.7"
+
+[neoforge."1.21.1"]
+deps.minecraft = "1.21.1"
+deps.neoforge = "21.1.213"
+deps.dh-jar = "DistantHorizons-3.3.3-1.21.1-fabric-neoforge.jar"
+
+[neoforge."1.21.11"]
+deps.minecraft = "1.21.11"
+deps.neoforge = "21.11.48"
+deps.dh-jar = "DistantHorizons-3.3.3-1.21.11-fabric-neoforge.jar"
