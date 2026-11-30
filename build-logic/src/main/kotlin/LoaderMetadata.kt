@@ -1,5 +1,6 @@
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.SerialName
 
 @Serializable
 data class FabricManifest(
@@ -56,4 +57,19 @@ data class ForgeDependency(
 	val versionRange: String,
 	val mandatory: Boolean,
 	val type: String
+)
+
+// [TDH] pack.mcmeta 序列化模型: pack_format 随 MC 版本映射 (Context.packFormat)
+// 修复 1.1.0 迁移丢失 pack.mcmeta 的回归 (excludedResources 曾挡住, 已移除)
+@Serializable
+data class PackMcmeta(
+	@SerialName("pack")
+	val pack: PackInfo
+)
+
+@Serializable
+data class PackInfo(
+	val description: String,
+	@SerialName("pack_format")
+	val packFormat: Int
 )

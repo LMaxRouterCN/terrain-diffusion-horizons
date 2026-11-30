@@ -13,12 +13,23 @@ sealed class Loader(val id: String) {
 
 	abstract fun generateManifest(ctx: Context): String
 
+	// [TDH] pack.mcmeta 统一生成 (修复 1.1.0 迁移回归: excludedResources 曾把它挡在 jar 外,
+	// Forge 报 Missing metadata in pack + 进世界数据包警告窗, 2026-11-30 max 实测) —
+	// pack_format 随 MC 版本走 (ctx.packFormat), 与 manifest 版本段同性质, 故同管线生成;
+	// 三 loader 同待遇 (fabric 虽不消费 datapack 面也生成, 行为统一零成本)
+	val packMcmetaPath: String get() = "pack.mcmeta"
+	open fun generatePackMcmeta(ctx: Context): String {
+		// description 空则回退 modName (空描述合法但不优雅)
+		val desc = ctx.description.ifBlank { ctx.modName }
+		return JSON.encodeToString(PackMcmeta(pack = PackInfo(description = desc, packFormat = ctx.packFormat)))
+	}
+
 	object Fabric : Loader("fabric") {
 		override val isFabricLike = true
 		override val modManifestPath = "fabric.mod.json"
-		// [TDH] 无 AT 无 pack.mcmeta: 资源面仅 pack.png (manifest icon 引用)
+		// [TDH] 无 AT: pack.mcmeta 改为基类统一生成 (不再排除, 见 generatePackMcmeta)
 		override val excludedResources = listOf(
-			"META-INF/mods.toml", "META-INF/neoforge.mods.toml", ".cache", "pack.mcmeta"
+			"META-INF/mods.toml", "META-INF/neoforge.mods.toml", ".cache"
 		)
 
 		override fun generateManifest(ctx: Context): String {
@@ -112,14 +123,14 @@ sealed class Loader(val id: String) {
 
 	object NeoForge : ForgeLike("neoforge") {
 		override val modManifestPath = "META-INF/neoforge.mods.toml"
-		override val excludedResources = (super.excludedResources + "META-INF/mods.toml") + "pack.mcmeta"
+		override val excludedResources = super.excludedResources + "META-INF/mods.toml"
 	}
 
 	object Forge : ForgeLike("forge") {
 		override val modManifestPath = "META-INF/mods.toml"
 		// [TDH] loaderVersion 维持默认 "[2,)" 不参数化: 区间涵盖 Forge 47.x 与 NeoForge 21.x
 		// 全部 javafml 版本 (LogFilter 跨 1.18.2-1.20.1 三 forge 节点实证 + 版本数学)
-		override val excludedResources = super.excludedResources + "META-INF/neoforge.mods.toml" + "pack.mcmeta"
+		override val excludedResources = super.excludedResources + "META-INF/neoforge.mods.toml"
 	}
 
 	companion object {

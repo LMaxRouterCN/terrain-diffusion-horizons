@@ -684,3 +684,18 @@ W 必修 / A1 必修 / A2 必修 / B1 建议保 / B2 倾向改 / B3 倾向改 / 
 - 错误面: ERROR/FATAL 32 条全属他模组, TDH 相关 0; 反射零异常
 - 勘误: 本实例 latest.log 实为 UTF-8 (旧记 GBK 过时; 配方改为先 UTF-8 严格试解, 失败再 936)
 - 噪声备案: "Missing metadata in pack mod:terraindiffusionhorizons" 为 Forge 例行良性警告; TD fork ONNX 走 CPU (jar 未带 CUDA EP) 属 fork 侧事实- config 自播种 OK: DistantHorizons.toml
+
+## 2026-11-30 · pack.mcmeta 回归修复 (Missing metadata 弹窗案)
+
+max 验收后裁定修弹窗。根因: 1.1.0 迁移把 pack.mcmeta 列进 mod-platform
+excludedResources (Loader.kt 当时注释 "无 AT 无 pack.mcmeta"), 旧 MDK 构建链
+自带的 mcmeta 被挡在 jar 外 → Forge "Missing metadata in pack" + 进世界弹
+数据包警告窗 (v0.1.1/v1.0.0 jar 实证均含 mcmeta 106B, 1.1.0 丢失)。
+修复 (生成管线统一): Loader 基类 generatePackMcmeta (三 loader 同待遇) +
+Context.packFormat 版本映射 (1.20-1.20.1=15 旧 jar 运行实证; 1.20.2=18 /
+1.20.3-4=22 记忆值, 节点激活时以 version.json 校准; 未覆盖版本 fail-loud)
++ GenerateModManifestTask 双输出 (provider 惰性, configure 期不求值) +
+excludedResources 三处去排除 + 删 src/main/resources 手写 mcmeta (与生成
+管线双源, Gradle duplicate FAIL)。build#21 全链绿, jar 54 entries
+(pack.mcmeta 落位 format=15), TEST mods 重部署 (旧 1.1.0-nomcmeta → .bak)。
+待 max 开机复验: Missing metadata 警告与数据包弹窗应双双消失。

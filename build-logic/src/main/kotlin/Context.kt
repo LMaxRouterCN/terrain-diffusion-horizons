@@ -33,6 +33,19 @@ class Context(
 	// [TDH] 图标路径可配置: fabric.mod.json 的 icon 与 mods.toml 的 logoFile/iconFile 共用 (本体 pack.png)
 	val icon: String by lazy { optional("mod.icon", "assets/icon.png") }
 
+	// [TDH] pack.mcmeta 的 pack_format (MC 资源/数据包格式号, mod jar 挂载为内置包时校验):
+	// - 1.20-1.20.1=15: v1.0.0 jar 的 pack.mcmeta 实物在 TEST 1.20.1-forge 长期运行, 运行实证
+	// - 1.20.2=18 / 1.20.3-1.20.4=22: 记忆值未实证, 对应节点激活时以 version.json packVersion 校准
+	// - 未覆盖版本 fail-loud: build 期炸出校准点 (lazy 保证 configure 期不求值)
+	val packFormat: Int by lazy {
+		when {
+			stonecutter.eval(currentMcVersion, ">=1.20") && !stonecutter.eval(currentMcVersion, ">=1.20.2") -> 15
+			!stonecutter.eval(currentMcVersion, ">=1.20.3") -> 18
+			!stonecutter.eval(currentMcVersion, ">=1.20.5") -> 22
+			else -> error("pack_format for MC $currentMcVersion not verified - check version.json packVersion")
+		}
+	}
+
 	val environment: ModrinthEnvironment by lazy {
 		val env = require("mod.environment")
 		runCatching { ModrinthEnvironment.valueOf(env.uppercase()) }.getOrElse {

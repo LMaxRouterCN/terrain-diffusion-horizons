@@ -125,6 +125,13 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 			@get:Input
 			abstract val content: Property<String>
 
+			// [TDH] pack.mcmeta 内容与落点 (GenerateModManifestTask 双输出)
+			@get:Input
+			abstract val packMetadata: Property<String>
+
+			@get:OutputFile
+			abstract val packMetadataFile: RegularFileProperty
+
 			@get:OutputFile
 			abstract val outputFile: RegularFileProperty
 
@@ -133,11 +140,19 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 				val file = outputFile.get().asFile
 				file.parentFile.mkdirs()
 				file.writeText(content.get())
+				// [TDH] pack.mcmeta 写盘 (与 manifest 同任务, 一次配置一次落盘)
+				val packFile = packMetadataFile.get().asFile
+				packFile.parentFile.mkdirs()
+				packFile.writeText(packMetadata.get())
 			}
 		}
 		val generateTask = tasks.register<GenerateModManifestTask>("generateModManifest") {
 			content.set(ctx.loader.generateManifest(ctx))
 			outputFile.set(layout.buildDirectory.file("generated/modManifest/${ctx.loader.modManifestPath}"))
+			// [TDH] pack.mcmeta 同任务产出; provider 惰性 — packFormat 对未考证版本 fail-loud,
+			// 未激活节点 (1.21.1 等) configure 期不求值, 其 build 时才触发校准点
+			packMetadata.set(providers.provider { ctx.loader.generatePackMcmeta(ctx) })
+			packMetadataFile.set(layout.buildDirectory.file("generated/modManifest/${ctx.loader.packMcmetaPath}"))
 		}
 
 		the<JavaPluginExtension>().sourceSets.named("main") { resources.srcDir(manifestOutputDir) }
