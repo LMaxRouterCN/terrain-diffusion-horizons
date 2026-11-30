@@ -705,3 +705,12 @@ max 开机 TEST 实测通过: "Missing metadata in pack" 警告与进世界数�
 弹窗双消, 案彻底结案 (修复 commit 3888a46, 部署 jar 20261130113613)。
 Phase A + 迁移回归修复全部收口。下一步: Phase B (fabric 节点编译闭环)
 侦察启动, 范围待 max 拍板。
+### 2026-11-30 · Phase B (1.20.1-fabric) 构建侧闭环
+
+FabricMod.java 新建 (platform/fabric, ModInitializer → Bootstrap.boot(configDir)),
+smoke#23 编译绿 13s; buildAndCollect 首跑 17s 全链绿 (remapJar /
+processIncludeJars / build 全通)。分发 jar 56 entries: FabricMod.class +
+fabric.mod.json (entrypoints 接生成端) + pack.mcmeta (format 15) + pack.png +
+nightconfig core+toml 3.6.7 jar-in-jar (META-INF/jars/) + DH 零打包
+(compileOnly 正确)。loomx modJar 挂账解除: fabric 分发 jar = remapJar,
+时间戳命名生效。运行期复验待 fabric 游戏实例 (Phase C 前)。
