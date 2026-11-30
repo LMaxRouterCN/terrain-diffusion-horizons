@@ -699,3 +699,9 @@ excludedResources 三处去排除 + 删 src/main/resources 手写 mcmeta (与生
 管线双源, Gradle duplicate FAIL)。build#21 全链绿, jar 54 entries
 (pack.mcmeta 落位 format=15), TEST mods 重部署 (旧 1.1.0-nomcmeta → .bak)。
 待 max 开机复验: Missing metadata 警告与数据包弹窗应双双消失。
+### 2026-11-30 补记 · pack.mcmeta 案复验通过
+
+max 开机 TEST 实测通过: "Missing metadata in pack" 警告与进世界数据包
+弹窗双消, 案彻底结案 (修复 commit 3888a46, 部署 jar 20261130113613)。
+Phase A + 迁移回归修复全部收口。下一步: Phase B (fabric 节点编译闭环)
+侦察启动, 范围待 max 拍板。
