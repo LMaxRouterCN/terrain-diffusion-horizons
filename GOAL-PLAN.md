@@ -673,3 +673,14 @@ W 必修 / A1 必修 / A2 必修 / B1 建议保 / B2 倾向改 / B3 倾向改 / 
 3. build#17/#18 死案: bat 注释行含中文, cmd.exe 以 GBK 解析 UTF-8 字节流时破坏后续 set 行, TD_MIRROR 静默丢失 - td-mirror init 不激活 - NFRT (neoform-runtime) 解析直连 maven.neoforged.net (DNS 污染, IP 每次查询都变) refused。纯 ASCII rem 重写 bat 后 #19 全绿 (mirror print 15 行)。铁律: bat 一律纯 ASCII。
 
 待办: [待 max] 开机 TEST 验收 (Phase A 终验收): ①TD 桥能力=TDF_FULL ②壳启动 ③DH 兼容挂钩 ④生成器注册 ⑤LOD 渲染 TDF 地形。latest.log 为 GBK 编码; 建议新世界或清 saves/<世界>/data/DistantHorizons.sqlite (含 -wal/-shm 伴随文件)。
+## 2026-11-30 · Phase A 终验收 (TEST 实例 log 侧) — 五判据过, TDH 零错误
+
+会话: TEST 1.20.1-Forge_47.4.10 / 新世界 (16) seed=-8250675909517330684 / 10:06-10:35 / latest.log 24541 行
+- ① 桥: TD 桥能力=TDF_FULL (riverTile=true, keyForIndex=true, tdActive=true, beginFar=true) — 反射桥 MethodHandle 四探针全绿
+- ② 壳启动: TD 桥能力=TDF_FULL
+- ③ DH 挂钩: 注册返回 DhApiResult; DH-World Gen Thread 直接驱动 TDH-Generator (mode=FEATURES, ds=FullDataSourceV2)
+- ④ 生成器注册: [minecraft:overworld], seed 全链一致
+- ⑤ LOD 数据面: structure/features 车道大产出 (buried_treasures/mineshafts/ancient_cities/jungle_temples; 草/树叶/木板/铁轨; 三态水背景), DH sqlite 已落盘 — 视觉侧待 max 确认
+- 错误面: ERROR/FATAL 32 条全属他模组, TDH 相关 0; 反射零异常
+- 勘误: 本实例 latest.log 实为 UTF-8 (旧记 GBK 过时; 配方改为先 UTF-8 严格试解, 失败再 936)
+- 噪声备案: "Missing metadata in pack mod:terraindiffusionhorizons" 为 Forge 例行良性警告; TD fork ONNX 走 CPU (jar 未带 CUDA EP) 属 fork 侧事实- config 自播种 OK: DistantHorizons.toml
