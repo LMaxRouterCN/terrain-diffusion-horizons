@@ -71,6 +71,13 @@ public final class TdBiomeDecorator {
      * region 装饰入口 (AssembleCore 调; 必须在 far-lookup 会话内):
      * 界 = region chunk 界 +- DECORATION_PAD_CHUNKS, View 的 writableBox 同界.
      *
+      * @param ctx 结构上下文快照 (装配期解析)
+      * @param level 静默世界 (装饰阶段)
+      * @param worldSeed 世界种子
+      * @param rMinCx region 最小区块 X
+      * @param rMinCz region 最小区块 Z
+      * @param rMaxCx region 最大区块 X
+      * @param rMaxCz region 最大区块 Z
      * @param waterData [L4·排障·方案2] prefetch 的装饰窗 heightmap (含 fluvial 水数组),
      *                  View 三态水背景源; null (关/失败) = View 回退旧两态.
      */
@@ -111,6 +118,11 @@ public final class TdBiomeDecorator {
      * 冷 tile 在此走真推理并驻留 (CACHE/hydrology), 装饰期 mixin 高度查询全走 resident
      * 纯拷贝 — 修方格错树 (近似高度场两值交替跨树位; vanilla 距离消失 = 渲染权顶替
      * 非修复, 冷 tile 不驻留为根因). 返回值兼作方案 2 水背景燃料; null = 调用方回退旧路径.
+      * @param rMinCx region 最小区块 X
+      * @param rMinCz region 最小区块 Z
+      * @param rMaxCx region 最大区块 X
+      * @param rMaxCz region 最大区块 Z
+      * @return 装饰窗 heightmap (含 fluvial 水数组); null = 调用方回退旧路径
      */
     public static TdHeightmapTile prefetchDecorationHeightmap(
             int rMinCx, int rMinCz, int rMaxCx, int rMaxCz) {

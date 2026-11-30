@@ -18,7 +18,9 @@ import java.nio.file.Path;
  */
 public final class Bootstrap {
 
+    /** modid (stonecutter.properties.toml mod.id 的唯一权威). */
     public static final String MOD_ID = "terraindiffusionhorizons";
+    /** 全局日志器 (loader 无关). */
     public static final Logger LOG = LoggerFactory.getLogger("TerrainDiffusionHorizons");
 
     private Bootstrap() {

@@ -54,6 +54,7 @@ import java.util.function.Predicate;
  */
 public final class TdStructureAssembleCore implements LaneCore {
 
+    /** 单例 (车道注册期使用). */
     public static final TdStructureAssembleCore INSTANCE = new TdStructureAssembleCore();
 
     private static final Logger LOG = LoggerFactory.getLogger("TDH-Structure");

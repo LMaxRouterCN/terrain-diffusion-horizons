@@ -24,6 +24,7 @@ public interface LaneCore {
      * @param posX        数据源原点 section 网格坐标 X
      * @param posZ        数据源原点 section 网格坐标 Z
      * @return 该区域内的车道载荷 (空列表 = 无内容, 不是错误)
+      * @throws Exception 反射调用 TD 内部失败 (车道层捕获, 降级空载荷)
      */
     List<LanePayload> compute(long worldSeed, byte detailLevel, int posX, int posZ) throws Exception;
 }

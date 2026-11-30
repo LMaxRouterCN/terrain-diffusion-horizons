@@ -25,6 +25,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class DhRefreshHook implements LaneRefreshHook {
 
+    /** 单例 (DhCompat 注册期使用). */
     public static final DhRefreshHook INSTANCE = new DhRefreshHook();
 
     private static final Logger LOG = LoggerFactory.getLogger("TDH-Lane");

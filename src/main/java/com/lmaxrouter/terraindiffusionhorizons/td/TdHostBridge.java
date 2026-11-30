@@ -26,7 +26,15 @@ import java.lang.reflect.Field;
  */
 public final class TdHostBridge {
 
-    public enum Capability { TDF_FULL, VANILLA, ABSENT }
+    /** 能力档位 (init 时 Class.forName 探测定性). */
+    public enum Capability {
+        /** TD fork 全功能 (河流水面 + 群系色调). */
+        TDF_FULL,
+        /** 原版 TD (降级: 无河流水面/群系色调). */
+        VANILLA,
+        /** TD 缺席 (桥离线, 数据面全兜底). */
+        ABSENT
+    }
 
     private static final Logger LOG = LoggerFactory.getLogger("TerrainDiffusionHorizons");
 
@@ -85,6 +93,11 @@ public final class TdHostBridge {
     // 初始化 (启动期一次; get() 惰性兜底防调用序意外)
     // ==================================================================
 
+    /**
+     * 初始化桥 (启动期一次; 幂等, 双检锁).
+     *
+     * @return 桥实例
+     */
     public static TdHostBridge init() {
         TdHostBridge b = instance;
         if (b != null) return b;
@@ -94,11 +107,21 @@ public final class TdHostBridge {
         }
     }
 
+    /**
+     * 取桥实例 (未初始化时触发 init).
+     *
+     * @return 桥实例
+     */
     public static TdHostBridge get() {
         TdHostBridge b = instance;
         return (b != null) ? b : init();
     }
 
+    /**
+     * 当前能力档位.
+     *
+     * @return 能力档位
+     */
     public Capability capability() { return capability; }
 
     private static TdHostBridge doInit() {
@@ -251,7 +274,11 @@ public final class TdHostBridge {
     // 静态便捷门面 (dh/ 层手术的单 token 替换目标)
     // ==================================================================
 
-    /** TDF: WSM.isTerrainDiffusionWorldActive 精确判定; 原版: TD 在场即 true; ABSENT: false. */
+    /**
+     * TDF: WSM.isTerrainDiffusionWorldActive 精确判定; 原版: TD 在场即 true; ABSENT: false.
+     *
+     * @return TD 世界是否激活 (语义按能力档位, 见方法体)
+     */
     public static boolean tdActive() {
         TdHostBridge b = get();
         if (b.capability == Capability.ABSENT) return false;
@@ -260,7 +287,11 @@ public final class TdHostBridge {
         catch (Throwable t) { LOG.warn("TD 桥: isTerrainDiffusionWorldActive 调用失败, 按激活处理: " + t); return true; }
     }
 
-    /** LocalTerrainProvider.getSeed (静态). 仅注册后调用; ABSENT 返回 Long.MIN_VALUE 哨兵. */
+    /**
+     * LocalTerrainProvider.getSeed (静态). 仅注册后调用; ABSENT 返回 Long.MIN_VALUE 哨兵.
+     *
+     * @return 世界种子 (ABSENT 返回 Long.MIN_VALUE 哨兵)
+     */
     public static long seed() {
         TdHostBridge b = get();
         if (b.mhSeed == null) return Long.MIN_VALUE;
@@ -268,7 +299,16 @@ public final class TdHostBridge {
         catch (Throwable t) { throw new RuntimeException("TD 桥: getSeed 调用失败", t); }
     }
 
-    /** TDF 全功能路: LocalTerrainProvider.getRiverTerrainData (静态, throws Exception). */
+    /**
+     * TDF 全功能路: LocalTerrainProvider.getRiverTerrainData (静态, throws Exception).
+     *
+     * @param z0 起点 Z
+     * @param x0 起点 X
+     * @param z1e 终点 Z
+     * @param x1e 终点 X
+     * @param withBiomes 是否附带群系索引
+     * @return 河流地形瓦片 (TDF 全功能路)
+     */
     public static TdRiverTile riverTile(int z0, int x0, int z1e, int x1e, boolean withBiomes) {
         TdHostBridge b = get();
         if (b.mhRiverTile == null) {
@@ -282,7 +322,15 @@ public final class TdHostBridge {
         }
     }
 
-    /** 原版路: LocalTerrainProvider.getInstance().fetchHeightmap (实例方法). */
+    /**
+     * 原版路: LocalTerrainProvider.getInstance().fetchHeightmap (实例方法).
+     *
+     * @param z0 起点 Z
+     * @param x0 起点 X
+     * @param z1e 终点 Z
+     * @param x1e 终点 X
+     * @return 高度图瓦片 (原版路)
+     */
     public static TdHeightmapTile heightmap(int z0, int x0, int z1e, int x1e) {
         TdHostBridge b = get();
         if (b.mhFetch == null) {
@@ -313,7 +361,12 @@ public final class TdHostBridge {
         catch (Throwable t) { LOG.debug("TD 桥: endFarLookup 调用失败 (忽略)", t); }
     }
 
-    /** TDF: TerrainBiomeRegistry.instance().keyForIndex; 原版/失败: null (色调降级). */
+    /**
+     * TDF: TerrainBiomeRegistry.instance().keyForIndex; 原版/失败: null (色调降级).
+     *
+     * @param index 群系索引
+     * @return 群系键 (不可用返回 null, 色调降级)
+     */
     public static String biomeKey(short index) {
         TdHostBridge b = get();
         if (b.tbrInstance == null || b.mhKeyForIndex == null) return null;
@@ -321,7 +374,12 @@ public final class TdHostBridge {
         catch (Throwable t) { throw new RuntimeException("TD 桥: keyForIndex 调用失败", t); }
     }
 
-    /** HeightConverter.convertToMinecraftHeight (静态; 单一事实源, 不内置复刻防漂移). */
+    /**
+     * HeightConverter.convertToMinecraftHeight (静态; 单一事实源, 不内置复刻防漂移).
+     *
+     * @param metres 模型海拔 (米)
+     * @return Minecraft 高度 (方块)
+     */
     public static int convertHeight(short metres) {
         TdHostBridge b = get();
         if (b.mhConvert == null) {
@@ -331,10 +389,18 @@ public final class TdHostBridge {
         catch (Throwable t) { throw new RuntimeException("TD 桥: convertToMinecraftHeight 调用失败", t); }
     }
 
-    /** 海平面 (ScaledAltitude.SEA_LEVEL 反射读取; 回落 63). */
+    /**
+     * 海平面 (ScaledAltitude.SEA_LEVEL 反射读取; 回落 63).
+     *
+     * @return 海平面高度 (方块)
+     */
     public static int seaLevel() { return get().seaLevel; }
 
-    /** 河湖水哨兵 (HeightmapData.NO_FLUVIAL_WATER 反射读取; 回落 Short.MIN_VALUE). */
+    /**
+     * 河湖水哨兵 (HeightmapData.NO_FLUVIAL_WATER 反射读取; 回落 Short.MIN_VALUE).
+     *
+     * @return 无河湖水哨兵值
+     */
     public static short noFluvialWater() { return get().noFluvialWater; }
 
     // ==================================================================

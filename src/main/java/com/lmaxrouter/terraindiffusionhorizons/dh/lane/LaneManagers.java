@@ -19,12 +19,20 @@ public final class LaneManagers {
     private LaneManagers() {
     }
 
-    /** 结构车道 (B2 载荷: TdStructureOracle 同源撒点). */
+    /**
+     * 结构车道 (B2 载荷: TdStructureOracle 同源撒点).
+     *
+     * @return 结构车道管理器
+     */
     public static LaneManager structure() {
         return STRUCTURE;
     }
 
-    /** 地物车道 (L3/L4 载荷: 结构组装 / 逐株地物). */
+    /**
+     * 地物车道 (L3/L4 载荷: 结构组装 / 逐株地物).
+     *
+     * @return 地物车道管理器
+     */
     public static LaneManager features() {
         return FEATURES;
     }

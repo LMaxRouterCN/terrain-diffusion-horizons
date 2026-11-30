@@ -64,6 +64,12 @@ public class TdDhWorldGenerator implements IDhApiWorldGenerator {
     /** [L3] 结构方块 wrapper 缓存 (Optional 哨兵: CHM 不容 null value, empty = 获取失败不重试). */
     private final ConcurrentHashMap<String, Optional<IDhApiBlockStateWrapper>> structWrapperCache = new ConcurrentHashMap<>();
 
+    /**
+     * 构造: 绑定 DH 关卡包装与世界种子.
+     *
+     * @param levelWrapper DH 关卡包装
+     * @param worldSeed    世界种子
+     */
     public TdDhWorldGenerator(IDhApiLevelWrapper levelWrapper, long worldSeed) {
         this.levelWrapper = levelWrapper;
         this.expectedSeed = worldSeed;

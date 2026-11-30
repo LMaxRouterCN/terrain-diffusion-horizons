@@ -18,9 +18,22 @@ public final class TdRiverTile {
     public final byte[] waterMask;
     /** 稳定河湖水面 (模型海拔米; NaN = 无河湖水; 可为 null). */
     public final float[] waterSurface;
+    /** X 向列数. */
     public final int width;
+    /** Z 向列数. */
     public final int height;
 
+    /**
+     * 构造: 持有各数据数组 (引用直持, 只读约定).
+     *
+     * @param elevation   高程 (逐列)
+     * @param climate     气候特征 (逐列)
+     * @param biomeIndexes 群系索引 (逐列)
+     * @param waterMask   水掩码 (逐列)
+     * @param waterSurface 稳定河湖水面 (模型海拔米; NaN = 无河湖水)
+     * @param width       X 向列数
+     * @param height      Z 向列数
+     */
     public TdRiverTile(float[] elevation, float[] climate, short[] biomeIndexes,
                        byte[] waterMask, float[] waterSurface, int width, int height) {
         this.elevation = elevation;

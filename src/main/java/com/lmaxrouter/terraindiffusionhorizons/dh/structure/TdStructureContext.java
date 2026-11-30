@@ -73,6 +73,8 @@ public final class TdStructureContext {
      * 装配 (DhCompat onLevel 调, DH 事件线程; params = SpreadCore 同源 json 表).
      * entries 名字在此解析成 Structure 实例 (Registry.get(ResourceLocation),
      * miss 即 null 剔除), 全 miss 的集合整集跳过 — datapack 缺件防御, 宁少组不误组.
+      * @param level 服务端世界
+      * @param params 结构集参数表 (SpreadCore 同源 json 表)
      */
     public static void assemble(ServerLevel level, Map<String, StructureSetParams> params) {
         try {
@@ -153,7 +155,11 @@ public final class TdStructureContext {
         active = null;
     }
 
-    /** null = 未装配 (非 TD 世界 / 装配失败 / 已卸载). */
+    /**
+     * null = 未装配 (非 TD 世界 / 装配失败 / 已卸载).
+     *
+     * @return 当前快照 (null = 未装配)
+     */
     public static Snapshot get() {
         return active;
     }

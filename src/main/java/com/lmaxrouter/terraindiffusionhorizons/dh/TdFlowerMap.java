@@ -31,7 +31,9 @@ public final class TdFlowerMap {
 
     /** 池条目: 方块 ID + 池内权重 (照抄 json weight 或期望贡献比, 见各条目注释). */
     public static final class Entry {
+        /** 花方块状态 (原版状态串). */
         public final String state;
+        /** 池内权重. */
         public final int weight;
 
         Entry(String state, int weight) {
@@ -184,7 +186,12 @@ public final class TdFlowerMap {
         //  海洋/河流/下界/末地/洞穴: 无花草条目, 不进表)
     }
 
-    /** 群系花草样式 (未知 key 返回 null = 无花草). */
+    /**
+     * 群系花草样式 (未知 key 返回 null = 无花草).
+     *
+     * @param biomeKey 群系键
+     * @return 群系花草样式 (null = 无花草)
+     */
     public static FlowerStat stat(String biomeKey) {
         return TABLE.get(biomeKey);
     }

@@ -714,3 +714,11 @@ fabric.mod.json (entrypoints 接生成端) + pack.mcmeta (format 15) + pack.png 
 nightconfig core+toml 3.6.7 jar-in-jar (META-INF/jars/) + DH 零打包
 (compileOnly 正确)。loomx modJar 挂账解除: fabric 分发 jar = remapJar,
 时间戳命名生效。运行期复验待 fabric 游戏实例 (Phase C 前)。
+### 2026-11-30 · javadoc 96 warning 清零 (52 组, 19 文件)
+
+doclint missing 全修复: @param 49 / @return 21 / @throws 1 / no-comment 25
+(enum 单行 4 连警展开为逐常量注释)。六动作: 字段单行 / 方法完整块 /
+单行块展开保原文 / 多行块 tag 签名序插入 / 尾注升格 (内容零丢失) /
+enum 展开。v1 启发式手术失败已回滚 (教训: 先读原文再手术)。
+验证: compileJava 绿 + javadoc 直跑 warning=0 error=0。
+纯注释改动, 运行时零变化; buildAndCollect 重出 jar 保源码-产物一致性。

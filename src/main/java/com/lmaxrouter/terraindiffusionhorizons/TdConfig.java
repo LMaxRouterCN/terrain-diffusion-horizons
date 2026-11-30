@@ -32,7 +32,9 @@ public final class TdConfig {
     private static volatile Path LEGACY_JSON_PATH = null;
 
     /** platform 壳构造期注入游戏实例 config 目录 (Bootstrap.boot 前置, 幂等).
-     *  loader 无关化: FMLPaths 只存在于 platform 壳层 (design 4.4). */
+     *  loader 无关化: FMLPaths 只存在于 platform 壳层 (design 4.4).
+      * @param gameConfigDir 游戏实例 config 根目录
+      */
     public static synchronized void inject(Path gameConfigDir) {
         if (CONFIG_DIR != null) {
             return;
@@ -104,7 +106,11 @@ public final class TdConfig {
 
     private static volatile TdConfig instance;
 
-    /** 懒加载单例; 首次调用发生在 mod 构造期 (主线程, 无竞争), 双检锁防御性保留. */
+    /**
+     * 懒加载单例; 首次调用发生在 mod 构造期 (主线程, 无竞争), 双检锁防御性保留.
+     *
+     * @return 全局配置实例 (懒加载单例)
+     */
     public static TdConfig get() {
         TdConfig cfg = instance;
         if (cfg == null) {

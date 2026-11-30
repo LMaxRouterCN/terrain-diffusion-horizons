@@ -60,13 +60,21 @@ public final class LaneManager {
         this.async = async;
     }
 
-    /** 注册计算核心 (初始化期调用; 列表非空前本类整体短路). */
+    /**
+     * 注册计算核心 (初始化期调用; 列表非空前本类整体短路).
+     *
+     * @param core 计算核心 (注册进列表; 初始化期调用)
+     */
     public void addCore(LaneCore core) {
         cores.add(core);
         LOG.info("[{}] 车道核心已注册: {}", name, core.getClass().getSimpleName());
     }
 
-    /** 装配刷新钩子 (DhCompat 注册期; 实现自带全部防御, 此处零 try-catch). */
+    /**
+     * 装配刷新钩子 (DhCompat 注册期; 实现自带全部防御, 此处零 try-catch).
+     *
+     * @param hook 刷新钩子 (实现自带全部防御)
+     */
     public void setRefreshHook(LaneRefreshHook hook) {
         this.refreshHook = hook;
     }
@@ -74,6 +82,10 @@ public final class LaneManager {
     /**
      * generate 线程入口: 查缓存 / (async) 提交后台 / (sync) 内联计算.
      *
+      * @param worldSeed 世界种子 (同源前提)
+      * @param detailLevel API 档位 (dl0 = 64 块/列)
+      * @param posX 数据源原点 section 网格坐标 X
+      * @param posZ 数据源原点 section 网格坐标 Z
      * @return 命中或同步算得的载荷; null = 本次无数据 (未命中/无载荷)
      */
     public List<LanePayload> pollOrSubmit(long worldSeed, byte detailLevel, int posX, int posZ) {

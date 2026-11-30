@@ -13,6 +13,7 @@ import net.minecraftforge.fml.loading.FMLPaths;
 @Mod(Bootstrap.MOD_ID)
 public final class ForgeMod {
 
+    /** javafml 入口 (config 目录注入 → 通用 Bootstrap). */
     public ForgeMod() {
         Bootstrap.boot(FMLPaths.CONFIGDIR.get());
     }

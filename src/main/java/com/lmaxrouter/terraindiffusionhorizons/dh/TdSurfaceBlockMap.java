@@ -25,9 +25,12 @@ public final class TdSurfaceBlockMap {
 
     /** 一个群系的 LOD 列表面样式. */
     public static final class SurfaceStyle {
-        public final String surface;    // 地表 (干列) 方块
-        public final String underwater; // 水列顶部 (海床) 方块; 河床由水强度分档 [C], 河群系此字段不消费
-        public final boolean iceCover;  // 水面是否结冰 (冻河/冻洋)
+        /** 地表 (干列) 方块 */
+        public final String surface;
+        /** 水列顶部 (海床) 方块; 河床由水强度分档 [C], 河群系此字段不消费 */
+        public final String underwater;
+        /** 水面是否结冰 (冻河/冻洋) */
+        public final boolean iceCover;
 
         private SurfaceStyle(String surface, String underwater, boolean iceCover) {
             this.surface = surface;
@@ -129,19 +132,34 @@ public final class TdSurfaceBlockMap {
         def("minecraft:the_void", "minecraft:stone", "minecraft:dirt", false);
     }
 
-    /** 群系地表方块 (未知 key 落 DEFAULT_SURFACE; config 覆盖在生成器侧做). */
+    /**
+     * 群系地表方块 (未知 key 落 DEFAULT_SURFACE; config 覆盖在生成器侧做).
+     *
+     * @param biomeKey 群系键
+     * @return 地表方块状态 (未知 key 落 DEFAULT_SURFACE)
+     */
     public static String surface(String biomeKey) {
         SurfaceStyle s = TABLE.get(biomeKey);
         return s != null ? s.surface : DEFAULT_SURFACE;
     }
 
-    /** 群系水下顶部方块 (未知 key 落 DEFAULT_UNDERWATER). */
+    /**
+     * 群系水下顶部方块 (未知 key 落 DEFAULT_UNDERWATER).
+     *
+     * @param biomeKey 群系键
+     * @return 水下顶部方块状态 (未知 key 落 DEFAULT_UNDERWATER)
+     */
     public static String underwater(String biomeKey) {
         SurfaceStyle s = TABLE.get(biomeKey);
         return s != null ? s.underwater : DEFAULT_UNDERWATER;
     }
 
-    /** 水面是否结冰 (未知 key false). */
+    /**
+     * 水面是否结冰 (未知 key false).
+     *
+     * @param biomeKey 群系键
+     * @return 水面是否结冰 (未知 key false)
+     */
     public static boolean iceCover(String biomeKey) {
         SurfaceStyle s = TABLE.get(biomeKey);
         return s != null && s.iceCover;

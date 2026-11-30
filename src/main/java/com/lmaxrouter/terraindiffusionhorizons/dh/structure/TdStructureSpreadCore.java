@@ -35,6 +35,7 @@ import java.util.Map;
  */
 public final class TdStructureSpreadCore implements LaneCore {
 
+    /** 单例 (车道注册期使用). */
     public static final TdStructureSpreadCore INSTANCE = new TdStructureSpreadCore();
 
     private static final Logger LOG = LoggerFactory.getLogger("TDH-Oracle");
@@ -48,7 +49,11 @@ public final class TdStructureSpreadCore implements LaneCore {
     private TdStructureSpreadCore() {
     }
 
-    /** 装配参数表 (LevelLoad 时 DhCompat 调; 拷贝隔离, 此后与 json 读取再无关系). */
+    /**
+     * 装配参数表 (LevelLoad 时 DhCompat 调; 拷贝隔离, 此后与 json 读取再无关系).
+     *
+     * @param table 结构集参数表 (拷贝隔离)
+     */
     public void updateParams(Map<String, StructureSetParams> table) {
         this.params = Map.copyOf(table);
     }
@@ -72,6 +77,12 @@ public final class TdStructureSpreadCore implements LaneCore {
      * 界定撒点: chunk 双闭界 [min, max] 内的全部命中 (含端点).
      * L3 组装核心的输入 — 界 = region 界外扩 padChunks 的扫描界 (设计稿 batch-c-design §3.5);
      * 抽取自原 compute, 枚举与判定逻辑零改动.
+      * @param worldSeed 世界种子
+      * @param chunkMinX 区块双闭界最小 X
+      * @param chunkMinZ 区块双闭界最小 Z
+      * @param chunkMaxX 区块双闭界最大 X
+      * @param chunkMaxZ 区块双闭界最大 Z
+      * @return 双闭界内命中结构列表 (含端点)
      */
     public List<StructureHit> computeRange(long worldSeed, int chunkMinX, int chunkMinZ, int chunkMaxX, int chunkMaxZ) {
         Map<String, StructureSetParams> table = params;
