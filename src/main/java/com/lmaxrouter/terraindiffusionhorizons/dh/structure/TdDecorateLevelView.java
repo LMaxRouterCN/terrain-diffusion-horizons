@@ -4,6 +4,9 @@ import com.lmaxrouter.terraindiffusionhorizons.td.TdHeightmapTile;
 import com.lmaxrouter.terraindiffusionhorizons.td.TdHostBridge;
 
 import com.lmaxrouter.terraindiffusionhorizons.TdConfig;
+//? if >=1.21 {
+//import net.minecraft.core.Holder;
+//?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -17,6 +20,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.Entity;
+//? if >=1.21.11 {
+//import net.minecraft.world.attribute.EnvironmentAttributeReader;
+//?}
 import net.minecraft.world.level.entity.EntityTypeTest; // entity 子包 [EntityGetter.java L14 import 实证; mojmap 记忆写错包的勘误]
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -30,7 +36,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
+//? if >=1.21 {
+//import net.minecraft.world.level.chunk.status.ChunkStatus;
+//?} else {
 import net.minecraft.world.level.chunk.ChunkStatus;
+//?}
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -329,20 +339,40 @@ public final class TdDecorateLevelView implements WorldGenLevel {
         return delegate.enabledFeatures();
     }
 
+    //? if >=1.21.11 {
+    //@Override
+    //public int getMinY() {
+    //    return delegate.getMinY();
+    //}
+    //?} else {
     @Override
     public int getMinBuildHeight() {
         return delegate.getMinBuildHeight();
     }
+    //?}
 
+    //? if >=1.21.11 {
+    //@Override
+    //public int getHeight() {
+    //    return delegate.getHeight(); // 1.21.11+: 世界高度 H 透传; 旧 maxBound=MinY+H 由调用方组合
+    //}
+    //?} else {
     @Override
     public int getMaxBuildHeight() {
         return delegate.getMaxBuildHeight();
     }
+    //?}
 
     @Override
     public int getSeaLevel() {
         return delegate.getSeaLevel();
     }
+    //? if >=1.21.11 {
+    //@Override
+    //public EnvironmentAttributeReader environmentAttributes() {
+    //    return delegate.environmentAttributes();
+    //}
+    //?}
 
     @Override
     public net.minecraft.world.level.dimension.DimensionType dimensionType() {
@@ -389,10 +419,12 @@ public final class TdDecorateLevelView implements WorldGenLevel {
         return delegate.getEntities(entity, area, predicate);
     }
 
+    //? if <1.21.11 {
     @Override
     public long dayTime() {
         return delegate.dayTime();
     }
+    //?}
 
     @Override
     public net.minecraft.world.level.BlockGetter getChunkForCollisions(int cx, int cz) {
@@ -434,25 +466,46 @@ public final class TdDecorateLevelView implements WorldGenLevel {
         return delegate.getRawBrightness(pos, amount);
     }
 
+    //? if >=1.21.11 {
+    //@Override
+    //public void playSound(Entity entity, BlockPos pos, SoundEvent sound, SoundSource source, float volume, float pitch) {
+    //    delegate.playSound(entity, pos, sound, source, volume, pitch);
+    //}
+    //?} else {
     @Override
     public void playSound(Player player, BlockPos pos, SoundEvent sound, SoundSource source, float volume, float pitch) {
         delegate.playSound(player, pos, sound, source, volume, pitch);
     }
+    //?}
 
     @Override
     public void addParticle(ParticleOptions data, double x, double y, double z, double xs, double ys, double zs) {
         delegate.addParticle(data, x, y, z, xs, ys, zs);
     }
 
+    //? if >=1.21.11 {
+    //@Override
+    //public void levelEvent(Entity entity, int type, BlockPos pos, int data) {
+    //    delegate.levelEvent(entity, type, pos, data);
+    //}
+    //?} else {
     @Override
     public void levelEvent(Player player, int type, BlockPos pos, int data) {
         delegate.levelEvent(player, type, pos, data);
     }
+    //?}
 
+    //? if >=1.21 {
+    //@Override
+    //public void gameEvent(Holder<GameEvent> event, Vec3 position, GameEvent.Context context) {
+    //    delegate.gameEvent(event, position, context);
+    //}
+    //?} else {
     @Override
     public void gameEvent(GameEvent event, Vec3 position, GameEvent.Context context) {
         delegate.gameEvent(event, position, context);
     }
+    //?}
 
     @Override
     public long nextSubTickCount() {

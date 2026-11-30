@@ -1,5 +1,8 @@
 package com.lmaxrouter.terraindiffusionhorizons.dh.structure;
 
+//? if >=1.21 {
+//import net.minecraft.core.Holder;
+//?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -21,7 +24,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
+//? if >=1.21 {
+//import net.minecraft.world.level.chunk.status.ChunkStatus;
+//?} else {
 import net.minecraft.world.level.chunk.ChunkStatus;
+//?}
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
@@ -46,6 +53,9 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+//? if >=1.21.11 {
+//import net.minecraft.world.attribute.EnvironmentAttributeReader;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -124,11 +134,19 @@ public final class TdSilentLevel implements WorldGenLevel, BiomeManager.NoiseBio
     public boolean setBlock(BlockPos pos, BlockState state, int flags, int limit) {
         ProtoChunk chunk = getOrCreateChunk(pos.getX() >> 4, pos.getZ() >> 4);
         int y = pos.getY();
+        //? if >=1.21.11 {
+        //if (y < getMinY() || y >= getMinY() + getHeight()) {
+        //?} else {
         if (y < getMinBuildHeight() || y >= getMaxBuildHeight()) {
+        //?}
             return false; // 界外防御 (piece 受 box 限制理论不达)
         }
         ensureSection(chunk, y);
+        //? if >=1.21.11 {
+        //boolean written = chunk.setBlockState(pos, state, 0) != null;
+        //?} else {
         boolean written = chunk.setBlockState(pos, state, false) != null;
+        //?}
         if (written) {
             bumpWrittenTops(pos, state, y); // [L4·修复3] 写入响应列顶 (View.getHeight 消费)
         }
@@ -253,20 +271,40 @@ public final class TdSilentLevel implements WorldGenLevel, BiomeManager.NoiseBio
         return ctx.level().enabledFeatures();
     }
 
+    //? if >=1.21.11 {
+    //@Override
+    //public int getMinY() {
+    //    return ctx.level().getMinY();
+    //}
+    //?} else {
     @Override
     public int getMinBuildHeight() {
         return ctx.level().getMinBuildHeight();
     }
+    //?}
 
+    //? if >=1.21.11 {
+    //@Override
+    //public int getHeight() {
+    //    return ctx.level().getHeight(); // 1.21.11+: getHeight()=世界高度 H; 旧 maxBound=MinY+H 由调用方组合
+    //}
+    //?} else {
     @Override
     public int getMaxBuildHeight() {
         return ctx.level().getMaxBuildHeight();
     }
+    //?}
 
     @Override
     public int getSeaLevel() {
         return ctx.level().getSeaLevel();
     }
+    //? if >=1.21.11 {
+    //@Override
+    //public EnvironmentAttributeReader environmentAttributes() {
+    //    return ctx.level().environmentAttributes();
+    //}
+    //?}
 
     @Override
     public net.minecraft.world.level.dimension.DimensionType dimensionType() {
@@ -313,10 +351,12 @@ public final class TdSilentLevel implements WorldGenLevel, BiomeManager.NoiseBio
         return List.of(); // EntityGetter 面: Entity 版重载 [mojmap EntityGetter.java L24 实证签名]; 哑世界无实体
     }
 
+    //? if <1.21.11 {
     @Override
     public long dayTime() {
         return ctx.level().dayTime(); // LevelTimeAccess 面: 真值透传 (结构放置不读, 满足接口)
     }
+    //?}
 
     @Override
     public net.minecraft.world.level.BlockGetter getChunkForCollisions(int cx, int cz) {
@@ -372,21 +412,39 @@ public final class TdSilentLevel implements WorldGenLevel, BiomeManager.NoiseBio
 
     // ==== no-op 桩 (事件/粒子: 结构生成必不触; 触了也无损 — 不给 crash 信号) ====
 
+    //? if >=1.21.11 {
+    //@Override
+    //public void playSound(Entity entity, BlockPos pos, SoundEvent sound, SoundSource source, float volume, float pitch) {
+    //}
+    //?} else {
     @Override
     public void playSound(Player player, BlockPos pos, SoundEvent sound, SoundSource source, float volume, float pitch) {
     }
+    //?}
 
     @Override
     public void addParticle(ParticleOptions data, double x, double y, double z, double xs, double ys, double zs) {
     }
 
+    //? if >=1.21.11 {
+    //@Override
+    //public void levelEvent(Entity entity, int type, BlockPos pos, int data) {
+    //}
+    //?} else {
     @Override
     public void levelEvent(Player player, int type, BlockPos pos, int data) {
     }
+    //?}
 
+    //? if >=1.21 {
+    //@Override
+    //public void gameEvent(Holder<GameEvent> event, Vec3 position, GameEvent.Context context) {
+    //}
+    //?} else {
     @Override
     public void gameEvent(GameEvent event, Vec3 position, GameEvent.Context context) {
     }
+    //?}
 
     // ==== tick 通道: 静默吞并 (原 UOE 绊线转正) [长期记忆: 153] ====
     // 实跑实证 (2026-11-21): 模板放置含液体方块 (RuinedPortal 岩浆 / OceanRuin·Monument 水) 必经
@@ -474,7 +532,11 @@ public final class TdSilentLevel implements WorldGenLevel, BiomeManager.NoiseBio
 
     private ProtoChunk getOrCreateChunk(int cx, int cz) {
         return chunks.computeIfAbsent(new ChunkPos(cx, cz),
+                //? if >=1.21.11 {
+                //p -> new ProtoChunk(p, UpgradeData.EMPTY, ctx.level(), ctx.level().palettedContainerFactory(), null));
+                //?} else {
                 p -> new ProtoChunk(p, UpgradeData.EMPTY, ctx.level(), ctx.biomeRegistry(), null));
+                //?}
     }
     /** [L4] 只读 peek (不懒建): 装饰 View 的写入优先判定用 (null = 该 chunk 未写过).
      *  热路径分配 ChunkPos 短命对象, TLAB 吸收; TEST 若见热点再换长键 map. */
@@ -484,7 +546,11 @@ public final class TdSilentLevel implements WorldGenLevel, BiomeManager.NoiseBio
 
     /** 段读: null 段 = 未写过 = 空气 (不补建, 读路径零分配). */
     LevelChunkSection sectionOf(ProtoChunk chunk, int y) { // [L4] 包私有: 装饰 View 复用 (写入优先判定的段定位)
+        //? if >=1.21.11 {
+        //if (y < getMinY() || y >= getMinY() + getHeight()) {
+        //?} else {
         if (y < getMinBuildHeight() || y >= getMaxBuildHeight()) {
+        //?}
             return null;
         }
         return chunk.getSections()[chunk.getSectionIndex(y)];
@@ -495,7 +561,11 @@ public final class TdSilentLevel implements WorldGenLevel, BiomeManager.NoiseBio
         int idx = chunk.getSectionIndex(y);
         LevelChunkSection[] arr = chunk.getSections();
         if (arr[idx] == null) {
+            //? if >=1.21.11 {
+            //arr[idx] = new LevelChunkSection(ctx.level().palettedContainerFactory()); // 1.21.11+: 构造器改 PalettedContainerFactory 单参
+            //?} else {
             arr[idx] = new LevelChunkSection(ctx.biomeRegistry()); // 1.20.1 只有 (Registry) 单参便捷构造 [L33 实证]; 段底 y 由调用方自算
+            //?}
         }
     }
 }

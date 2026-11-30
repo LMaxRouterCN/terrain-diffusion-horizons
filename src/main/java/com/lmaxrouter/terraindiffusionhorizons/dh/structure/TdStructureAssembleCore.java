@@ -12,6 +12,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.11 {
+//import net.minecraft.core.registries.Registries;
+//?}
 
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
@@ -161,8 +164,13 @@ public final class TdStructureAssembleCore implements LaneCore {
                 WorldgenRandom wr = new WorldgenRandom(new XoroshiroRandomSource(RandomSupport.generateUniqueSeed())); // [决策③勘误] 构造态即弃 (setDecorationSeed 首行 setSeed 重置状态), 但算法族须与 vanilla 同为 Xoroshiro: setSeed 只重置状态不换算法, Legacy(48位LCG) 后续 nextInt 流与之完全不同 → piece jitter 错位; 构造姿态照抄 vanilla [ChunkGenerator L278]
                 long dec = wr.setDecorationSeed(seed, cx << 4, cz << 4);
                 wr.setFeatureSeed(dec, 0, chosen.step().ordinal()); // l=0: 同 chunk 同 step 双结构折损已登记
-                BoundingBox writable = new BoundingBox(cp.getMinBlockX(), ctx.level().getMinBuildHeight(),
-                        cp.getMinBlockZ(), cp.getMaxBlockX(), ctx.level().getMaxBuildHeight(), cp.getMaxBlockZ());
+        //? if >=1.21.11 {
+        //BoundingBox writable = new BoundingBox(cp.getMinBlockX(), ctx.level().getMinY(),
+        //        cp.getMinBlockZ(), cp.getMaxBlockX(), ctx.level().getMinY() + ctx.level().getHeight(), cp.getMaxBlockZ());
+        //?} else {
+        BoundingBox writable = new BoundingBox(cp.getMinBlockX(), ctx.level().getMinBuildHeight(),
+                cp.getMinBlockZ(), cp.getMaxBlockX(), ctx.level().getMaxBuildHeight(), cp.getMaxBlockZ());
+        //?}
                 try {
                     // structureManager: postProcess 侧几不用 (设计稿 §2 定案), null 填坑 crash 驱动
                     start.placeInChunk(level, null, ctx.generator(), wr, writable, cp);
@@ -212,8 +220,16 @@ public final class TdStructureAssembleCore implements LaneCore {
                                        Structure structure, long seed, int cx, int cz) {
         Predicate<Holder<Biome>> pred = structure.biomes()::contains; // BF 滤: TDBS Holder 对 registry 集
         // references=0: 离线新 chunk fetchReferences 恒 0 [C1 §1]; 第十参 = LevelHeightAccessor [L82 实证]
+        //? if >=1.21.11 {
+        //return structure.generate(
+        //        ctx.registryAccess().lookupOrThrow(Registries.STRUCTURE).wrapAsHolder(structure),
+        //        ctx.level().dimension(),
+        //        ctx.registryAccess(), ctx.generator(), biomeSource, ctx.randomState(),
+        //        ctx.templateManager(), seed, new ChunkPos(cx, cz), 0, ctx.level(), pred);
+        //?} else {
         return structure.generate(ctx.registryAccess(), ctx.generator(), biomeSource, ctx.randomState(),
                 ctx.templateManager(), seed, new ChunkPos(cx, cz), 0, ctx.level(), pred);
+        //?}
     }
 
     /** 列折叠: 每列多段切分 -> LaneSegment 链 (C-light; 半开 [bottom, top+1)), clip region 界. */
@@ -277,7 +293,11 @@ public final class TdStructureAssembleCore implements LaneCore {
             for (int y = 15; y >= 0; y--) {
                 BlockState st = s.getBlockState(wx & 15, y, wz & 15);
                 Block blk = st.getBlock();
-                int yAbs = level.getMinBuildHeight() + (si << 4) + y; // section 底自算 [1.20.1 无 bottomBlockY 字段]
+            //? if >=1.21.11 {
+            //int yAbs = level.getMinY() + (si << 4) + y;
+            //?} else {
+            int yAbs = level.getMinBuildHeight() + (si << 4) + y; // section 底自算 [1.20.1 无 bottomBlockY 字段]
+            //?}
                 boolean airLike = st.isAir() || blk == Blocks.STRUCTURE_VOID; // void 按 air 防御过滤 (落盘与否未实证)
                 // 闭合: 空气 / 异块且还有切换名额 (闭合后可开新段)
                 if (runBlock != null && (airLike || (blk != runBlock && segCount + 1 < limit))) {

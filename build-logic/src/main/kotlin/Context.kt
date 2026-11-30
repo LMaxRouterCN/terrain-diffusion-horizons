@@ -36,12 +36,15 @@ class Context(
 	// [TDH] pack.mcmeta 的 pack_format (MC 资源/数据包格式号, mod jar 挂载为内置包时校验):
 	// - 1.20-1.20.1=15: v1.0.0 jar 的 pack.mcmeta 实物在 TEST 1.20.1-forge 长期运行, 运行实证
 	// - 1.20.2=18 / 1.20.3-1.20.4=22: 记忆值未实证, 对应节点激活时以 version.json packVersion 校准
+		// - 1.21-1.21.1=34 / 1.21.11=75: client jar version.json resource 字段实证 (1.21.1: resource=34/data=48; 1.21.11: resource_major=75/data_major=94; protocol 767/774 交叉)
 	// - 未覆盖版本 fail-loud: build 期炸出校准点 (lazy 保证 configure 期不求值)
 	val packFormat: Int by lazy {
 		when {
 			stonecutter.eval(currentMcVersion, ">=1.20") && !stonecutter.eval(currentMcVersion, ">=1.20.2") -> 15
 			!stonecutter.eval(currentMcVersion, ">=1.20.3") -> 18
 			!stonecutter.eval(currentMcVersion, ">=1.20.5") -> 22
+			stonecutter.eval(currentMcVersion, ">=1.21") && !stonecutter.eval(currentMcVersion, ">=1.21.2") -> 34 // [TDH] 1.21-1.21.1 (client jar version.json resource=34 实证)
+			stonecutter.eval(currentMcVersion, ">=1.21.11") && !stonecutter.eval(currentMcVersion, ">=1.22") -> 75 // [TDH] 仅 1.21.11 (version.json resource_major=75, DetectedVersion 字节码 bipush 75 交叉); 1.21.2-1.21.10 仍 fail-loud
 			else -> error("pack_format for MC $currentMcVersion not verified - check version.json packVersion")
 		}
 	}

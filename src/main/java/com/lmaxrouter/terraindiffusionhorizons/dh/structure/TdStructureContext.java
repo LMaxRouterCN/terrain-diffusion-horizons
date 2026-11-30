@@ -84,15 +84,28 @@ public final class TdStructureContext {
             // (mojmap 源 L1668 实证, 非 net.minecraft.world.level.StructureManager)
             StructureTemplateManager templateManager = level.getServer().getStructureManager();
             RegistryAccess registryAccess = level.registryAccess();
+            //? if >=1.21.11 {
+            //Registry<Structure> structureRegistry = registryAccess.lookupOrThrow(Registries.STRUCTURE);
+            //Registry<Biome> biomeRegistry = registryAccess.lookupOrThrow(Registries.BIOME);
+            //?} else {
             Registry<Structure> structureRegistry = registryAccess.registryOrThrow(Registries.STRUCTURE);
             Registry<Biome> biomeRegistry = registryAccess.registryOrThrow(Registries.BIOME);
+            //?}
             Map<String, List<ResolvedEntry>> table = new LinkedHashMap<>();
             int resolved = 0;
             for (Map.Entry<String, StructureSetParams> e : params.entrySet()) {
                 List<ResolvedEntry> list = new ArrayList<>();
                 for (StructureSetParams.StructureEntry ne : e.getValue().entries()) {
                     // Registry.get(ResourceLocation) -> 实例或 null (最古老的读取面, 无签名悬念)
+                    //? if >=1.21 {
+                    //? if >=1.21.11 {
+                    //Structure s = structureRegistry.getValue(ResourceLocation.parse(ne.structure()));
+                    //?} else {
+                    //Structure s = structureRegistry.get(ResourceLocation.parse(ne.structure()));
+                    //?}
+                    //?} else {
                     Structure s = structureRegistry.get(new ResourceLocation(ne.structure()));
+                    //?}
                     if (s != null) {
                         list.add(new ResolvedEntry(s, ne.weight()));
                         resolved++;

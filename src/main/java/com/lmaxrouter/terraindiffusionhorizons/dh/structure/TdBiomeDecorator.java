@@ -89,8 +89,13 @@ public final class TdBiomeDecorator {
         int maxCx = rMaxCx + DECORATION_PAD_CHUNKS;
         int maxCz = rMaxCz + DECORATION_PAD_CHUNKS;
         BoundingBox writable = new BoundingBox(
+                //? if >=1.21.11 {
+                //        minCx << 4, level.getMinY(), minCz << 4,
+                //        (maxCx << 4) + 15, level.getMinY() + level.getHeight(), (maxCz << 4) + 15);
+                //?} else {
                 minCx << 4, level.getMinBuildHeight(), minCz << 4,
                 (maxCx << 4) + 15, level.getMaxBuildHeight(), (maxCz << 4) + 15);
+                //?}
         // 数据窗原点与 writable 同界 (prefetch 同公式), View 查表 dataZ = z - minCz<<4
         TdDecorateLevelView view = new TdDecorateLevelView(level, writable, waterData,
                 minCz << 4, minCx << 4);
@@ -158,7 +163,11 @@ public final class TdBiomeDecorator {
         // L289: possibleBiomes 交集 (datapack 防御, vanilla 原样)
         biomeSet.retainAll(ctx.generator().getBiomeSource().possibleBiomes());
         // L271-272: origin = minSection 原点 (blockpos)
+        //? if >=1.21.11 {
+        //BlockPos origin = new BlockPos(cx << 4, view.getMinY(), cz << 4);
+        //?} else {
         BlockPos origin = new BlockPos(cx << 4, view.getMinBuildHeight(), cz << 4);
+        //?}
         List<FeatureSorter.StepFeatureData> steps = ctx.featureSteps();
         for (int k : ctx.decorationSteps()) { // 配置步集 (ordinal 升序, EnumSet 迭代序)
             if (k >= steps.size()) {
@@ -211,8 +220,13 @@ public final class TdBiomeDecorator {
         Set<Holder<Biome>> set = new HashSet<>();
         int qx0 = cx << 2; // chunk -> quart
         int qz0 = cz << 2;
+        //? if >=1.21.11 {
+        //int qyMin = view.getMinY() >> 2;
+        //int qyMax = (view.getMinY() + view.getHeight()) >> 2; // 加法括号: 语义=maxBound>>2, 无括号移位会先算
+        //?} else {
         int qyMin = view.getMinBuildHeight() >> 2;
         int qyMax = view.getMaxBuildHeight() >> 2;
+        //?}
         for (int qy = qyMin; qy < qyMax; qy++) {
             for (int qx = 0; qx < 4; qx++) {
                 for (int qz = 0; qz < 4; qz++) {

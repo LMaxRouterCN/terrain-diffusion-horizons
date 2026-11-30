@@ -722,3 +722,36 @@ doclint missing 全修复: @param 49 / @return 21 / @throws 1 / no-comment 25
 enum 展开。v1 启发式手术失败已回滚 (教训: 先读原文再手术)。
 验证: compileJava 绿 + javadoc 直跑 warning=0 error=0。
 纯注释改动, 运行时零变化; buildAndCollect 重出 jar 保源码-产物一致性。
+### 2026-11-30 · Phase C 开工 (max 拍板: "直接干吧, 都听你的")
+顺序: 1.21.1-fabric 先修 (9 错, 1.21.11 子集) -> 1.21.11-fabric (31 错) ->
+1.21.1/1.21.11-neoforge 编译 -> pack_format 按版本校准 -> 6 节点全编译回归网 -> commit。
+方式: stonecutter //? 版本门控, 一份源码按节点分叉, 1.20.1 分支零改动。
+纪律: API 新写法先对 loom 缓存 named MC jar javap 实证, 禁猜。
+靶标图: D:/temp/tdh-phaseC-drift.txt。
+
+## Phase C 完成记录 (2026-11-30)
+
+门控手术 (//? 注释状态交换, 26+13 处, 五文件):
+- TdSilentLevel / TdDecorateLevelView: getMinBuildHeight→getMinY,
+  getMaxBuildHeight→getMinY+getHeight 组合, setBlockState false→0,
+  playSound/levelEvent Player→Entity, dayTime <1.21.11 包裹,
+  environmentAttributes (EnvironmentAttributeReader) 预置,
+  ProtoChunk/LevelChunkSection 构造器 Registry→PalettedContainerFactory
+- TdStructureContext: registryOrThrow→lookupOrThrow, Registry.get→getValue
+  嵌套门控三态 (1.21.11 / 1.21.1 / 1.20.1)
+- TdStructureAssembleCore: generate 十参→十二参 (wrapAsHolder+dimension)
+- TdBiomeDecorator: 高度调用点三组 (qyMax 加法括号防移位优先级)
+
+pack_format 实证 (Context.kt, fail-loud 保持):
+- 1.21-1.21.1→34 / 1.21.11→75; 证据 = client jar version.json resource 字段
+  (1.21.1: resource=34,data=48 / 1.21.11: resource_major=75,data_major=94)
+  + DetectedVersion 字节码交叉验证; 1.21.2-1.21.10 未考证仍 fail-loud
+
+验证链 (烟测 bat pc1-pc7):
+- pc1/pc3: fabric 1.21.1/1.21.11 compileJava 绿 (31 错→7 错→0 错)
+- pc6: 六节点回归网绿 (4×compileJava + 2×stonecutterGenerate)
+- pc7: processResources 三节点端到端绿, pack.mcmeta 实物 15/34/75
+- neoforge generated 树与 fabric 同版本 27/28 全同 (唯一差异=平台禁用标记)
+
+挂账: neoforge compileJava = CI-only (mergetool SNI 阻断); fabric 运行期复验
+(1.21.11 jar 待进游戏; 整数 75 写法在 1.21.11 复合版本下兼容性观察)
