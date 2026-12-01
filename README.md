@@ -44,12 +44,16 @@ TD 世界缩放 6：稳态约 700 chunks/s，峰值约 1500 chunks/s。
 
 ## 依赖与版本
 
-| 依赖              | 版本    |
-| ----------------- | ------- |
-| Minecraft         | 1.20.1  |
-| Forge             | 47.2.30 |
-| Distant Horizons  | 3.3.3   |
-| Terrain Diffusion | 1.20.1  |
+1.1.0 起为多版本矩阵：1.20.1 / 1.21.1 / 1.21.11 三个版本，1.20.1 出 fabric + forge，1.21.x 出 fabric + neoforge，共六个节点。Distant Horizons 3.3.3 全节点共用。Terrain Diffusion 侧需要 [LMaxRouterCN 的 terrain-diffusion-plus fork](https://github.com/LMaxRouterCN/terrain-diffusion-plus)（上游 [derekvawdrey/terrain-diffusion-plus](https://github.com/derekvawdrey/terrain-diffusion-plus)），已发布 1.20.1 / 1.21.1 / 1.21.11；原版 Terrain Diffusion 也能运行，但进入降级模式（无河流水面 / 群系色调），且仅 1.21.1 与 1.21.11 有原版实证，1.20.1 未验证。实测环境为 1.20.1 Forge。
+
+| 节点 | Minecraft | 加载器 | Distant Horizons | Terrain Diffusion |
+| ---- | --------- | ------ | ----------------- | ----------------- |
+| fabric 1.20.1 | 1.20.1 | Fabric Loader 0.19.2 | 3.3.3 | 2.3.0 |
+| forge 1.20.1 | 1.20.1 | Forge 47.2.30 | 3.3.3 | 2.3.0 |
+| fabric 1.21.1 | 1.21.1 | Fabric Loader 0.19.2 | 3.3.3 | 2.3.0 |
+| neoforge 1.21.1 | 1.21.1 | NeoForge 21.1.213 | 3.3.3 | 2.3.0 |
+| fabric 1.21.11 | 1.21.11 | Fabric Loader 0.19.2 | 3.3.3 | 2.3.0 |
+| neoforge 1.21.11 | 1.21.11 | NeoForge 21.11.48 | 3.3.3 | 2.3.0 |
 
 TDH 针对 DH 3.3.3 开发并实测通过。其余版本未测试。
 
@@ -237,12 +241,16 @@ When a world is freshly created, DH needs a warm-up: a large batch of chunks is 
 
 ## Dependencies
 
-| Dependency        | Version |
-| ----------------- | ------- |
-| Minecraft         | 1.20.1  |
-| Forge             | 47.2.30 |
-| Distant Horizons  | 3.3.3   |
-| Terrain Diffusion | 1.20.1  |
+Since 1.1.0 TDH ships a multi-version matrix: 1.20.1 / 1.21.1 / 1.21.11, with fabric + forge on 1.20.1 and fabric + neoforge on 1.21.x — six nodes in total. Distant Horizons 3.3.3 is shared across all nodes. On the Terrain Diffusion side, [LMaxRouterCN's terrain-diffusion-plus fork](https://github.com/LMaxRouterCN/terrain-diffusion-plus) (upstream: [derekvawdrey/terrain-diffusion-plus](https://github.com/derekvawdrey/terrain-diffusion-plus)) is required; it publishes 1.20.1 / 1.21.1 / 1.21.11. Upstream Terrain Diffusion also runs, in degraded mode (no river water surface / biome tint), verified on 1.21.1 and 1.21.11 only; 1.20.1 is untested there. Tested setup: 1.20.1 Forge.
+
+| Node | Minecraft | Loader | Distant Horizons | Terrain Diffusion |
+| ---- | --------- | ------ | ---------------- | ----------------- |
+| fabric 1.20.1 | 1.20.1 | Fabric Loader 0.19.2 | 3.3.3 | 2.3.0 |
+| forge 1.20.1 | 1.20.1 | Forge 47.2.30 | 3.3.3 | 2.3.0 |
+| fabric 1.21.1 | 1.21.1 | Fabric Loader 0.19.2 | 3.3.3 | 2.3.0 |
+| neoforge 1.21.1 | 1.21.1 | NeoForge 21.1.213 | 3.3.3 | 2.3.0 |
+| fabric 1.21.11 | 1.21.11 | Fabric Loader 0.19.2 | 3.3.3 | 2.3.0 |
+| neoforge 1.21.11 | 1.21.11 | NeoForge 21.11.48 | 3.3.3 | 2.3.0 |
 
 TDH is developed and tested against DH 3.3.3; other versions are untested.
 
