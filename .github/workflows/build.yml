@@ -1,9 +1,9 @@
 name: build
-# push 限定 master + 迁移分支 (tag push 走 release.yml, 不双触发)
-# push restricted to master + migration branches; tag pushes go to release.yml.
+# push 限定 stonecutter 主线 + 迁移分支 (tag push 走 release.yml, 不双触发)
+# push restricted to stonecutter mainline + migration branches; tag pushes go to release.yml.
 on:
   push:
-    branches: [ master, "migration/**" ]
+    branches: [ stonecutter, "migration/**" ]
   pull_request:
 
 jobs:
