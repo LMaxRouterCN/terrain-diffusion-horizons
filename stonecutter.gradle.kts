@@ -9,6 +9,11 @@ plugins {
 	id("mod-root")
 }
 
+// [TDH] .sc_active_version = 本地 IDE 激活节点状态, 被 .gitignore 有意排除 (not for repo);
+// CI 全新 runner / 新 clone 缺此文件时 stonecutter active 配置阶段直接 NoSuchFileException
+// (实证: CI run 46765360016 / [长期记忆: 202]); 在此自播种默认节点, 任何环境开箱即跑 (配置自播种)。
+// [TDH] Seed the git-ignored active-version state file when missing so fresh clones / CI work out of the box.
+if (!file(".sc_active_version").exists()) file(".sc_active_version").writeText("1.20.1-forge")
 stonecutter active file(".sc_active_version")
 
 stonecutter parameters {
