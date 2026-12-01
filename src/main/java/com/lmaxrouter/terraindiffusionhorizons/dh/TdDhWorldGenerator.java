@@ -163,7 +163,7 @@ public class TdDhWorldGenerator implements IDhApiWorldGenerator {
         // [L3] features 车道 = 结构组装载荷 (LaneSegment 列段); 命中/同步算得返回列表, 异步首算 null (地形 LOD 先行, 算完刷新补全)
         List<LanePayload> structPayloads = LaneManagers.features().pollOrSubmit(expectedSeed, detailLevel, posX, posZ);
 
-        // ==== TD 查询 (块坐标, i=Z j=X) ====
+        // ==== TD 查询 (块坐标, i=Z j=X; terrainTile 统一入口: TDF 全功能 / 原版降级) ====
         // 案②α: withBiomes 门控 (内存 ~520MB vs ~150MB, TEST 实测; config 关掉即退纯几何模式)
         TdConfig cfg0 = TdConfig.get();
         boolean withBiomes = cfg0.useBiomeSurface;
@@ -172,7 +172,7 @@ public class TdDhWorldGenerator implements IDhApiWorldGenerator {
         int[] b = TdLodTranslator.dataSourceBlockBounds(posX, posZ, detailLevel, cols);
         TdRiverTile data;
         try {
-            data = TdHostBridge.riverTile(b[0], b[1], b[2], b[3], withBiomes);
+            data = TdHostBridge.terrainTile(b[0], b[1], b[2], b[3], withBiomes);
         } catch (Exception e) {
             LOG.warn("TD 查询失败 [i1={},j1={},i2={},j2={}]: {}", b[0], b[1], b[2], b[3], e.toString());
             return;

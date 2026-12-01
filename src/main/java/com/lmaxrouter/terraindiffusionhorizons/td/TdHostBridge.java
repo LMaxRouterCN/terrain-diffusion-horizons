@@ -345,6 +345,27 @@ public final class TdHostBridge {
         }
     }
 
+    /**
+     * 统一地形瓦片入口 (design 4.2): TDF 全功能路转发 riverTile; 原版路 (VANILLA)
+     * fetchHeightmap + adaptVanillaTile 适配 — 干地形 + 填海, 河流/气候字段缺席.
+     * 两路均不在场 (ABSENT) 时由 heightmap 门面抛 IllegalStateException,
+     * 调用方 catch 后走降级链 (design 4.3).
+     *
+     * @param z0 起点 Z
+     * @param x0 起点 X
+     * @param z1e 终点 Z
+     * @param x1e 终点 X
+     * @param withBiomes 是否附带群系索引
+     * @return 统一为 TdRiverTile 形状的瓦片 (原版路 climate/waterMask/waterSurface = null)
+     */
+    public static TdRiverTile terrainTile(int z0, int x0, int z1e, int x1e, boolean withBiomes) {
+        TdHostBridge b = get();
+        if (b.mhRiverTile != null) {
+            return riverTile(z0, x0, z1e, x1e, withBiomes); // TDF 全功能路直通
+        }
+        return adaptVanillaTile(heightmap(z0, x0, z1e, x1e), withBiomes); // 原版路 (ABSENT 由 heightmap 自抛)
+    }
+
     /** TDF: beginFarLookup; 原版: no-op (性能优化非功能, design 4.3). */
     public static void beginFarLookup() {
         TdHostBridge b = get();
@@ -435,6 +456,36 @@ public final class TdHostBridge {
                 (byte[][]) fieldGet(hmdFields[4], hmd),
                 fieldGetInt(hmdFields[5], hmd),
                 fieldGetInt(hmdFields[6], hmd));
+    }
+
+    /**
+     * 原版路适配器 (design 4.2): TdHeightmapTile 摊平为 TdRiverTile 形状.
+     *
+     * <p>heightmap 轴序 [localZ][localX] (fork 源码实证: 组装行对 Z, 列对 X), 按行主序
+     * idx = z*width + x 摊平 — 与 TDF 路 elevation 同构, 下游零改动; 数值同为模型海拔米,
+     * 无需换算. 气候/河流/水掩码原版路不存在, 置 null: 河流自然缺席 (生成器 null 容忍),
+     * 海洋列由共享判据 elev &lt; 0 填海.</p>
+     *
+     * @param tile 高度图瓦片 (null 透传: fetchHeightmap 无结果时)
+     * @param withBiomes 是否摊平群系索引 (原版 biomeIds 无条件填充; 反射缺席时防御跳过)
+     * @return 统一形状瓦片; 入参 null 时返回 null
+     */
+    private static TdRiverTile adaptVanillaTile(TdHeightmapTile tile, boolean withBiomes) {
+        if (tile == null) return null;
+        int w = tile.width, h = tile.height;
+        float[] elevation = new float[w * h];
+        short[] biomeIdx = (withBiomes && tile.biomeIndexes != null) ? new short[w * h] : null;
+        for (int z = 0; z < h; z++) {
+            short[] elevRow = tile.heightmap[z];
+            int base = z * w;
+            for (int x = 0; x < w; x++) {
+                elevation[base + x] = elevRow[x];
+            }
+            if (biomeIdx != null) {
+                System.arraycopy(tile.biomeIndexes[z], 0, biomeIdx, base, w);
+            }
+        }
+        return new TdRiverTile(elevation, null, biomeIdx, null, null, w, h);
     }
 
     private static Object fieldGet(Field f, Object target) throws IllegalAccessException {
