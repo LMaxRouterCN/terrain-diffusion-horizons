@@ -12,8 +12,6 @@ run/
 bin/
 libs/
 *.log
-libs/
-build-last.log
 # 原版 TD 源码参考资料 (clone, 只读)
 ref-td-src/
 ref-stonecutter/
@@ -23,3 +21,5 @@ versions/
 .agent/
 # local agent memory & stonecutter active version (not for repo)
 .sc_active_version
+# TDMirror 本地 maven 镜像仓 (init.d/td-mirror.init.gradle 指向, 自产件无全网镜像; 注意 git clean -x 会连带删除)
+td-maven/
