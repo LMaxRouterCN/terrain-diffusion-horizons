@@ -63,6 +63,12 @@ neoForge {
 
 repositories {
 	mavenCentral()
+	// [TDH] NeoForged 官方文件 CDN: maven.neoforged.net 在本地被 SNI 阻断 (见 [长期记忆: 032]),
+	// forgecdn.net/releases 与官方 releases 仓同源且直连可达 (2026-12-01 实测); CI 上同样可达, content filter 限 net.neoforged 组
+	maven("https://neoforged.forgecdn.net/releases/") {
+		name = "NeoForgedCDN"
+		content { includeGroup("com.google.code.gson"); includeGroup("cpw.mods"); includeGroup("info.picocli"); includeGroup("io.codechicken"); includeGroup("net.fabricmc"); includeGroup("net.minecraftforge"); includeGroup("net.neoforged"); includeGroup("net.neoforged.accesstransformers"); includeGroup("net.neoforged.fancymodloader"); includeGroup("net.neoforged.installertools"); includeGroup("net.neoforged.jst"); includeGroup("org.eclipse.jdt") }
+	}
 }
 
 dependencies {
