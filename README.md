@@ -40,7 +40,7 @@ TD 世界缩放 6：稳态约 700 chunks/s，峰值约 1500 chunks/s。
 - 远景结构：与原版同位置生成（村庄、神殿、矿井等），细节简化
 - 远景植被：树、花草、雪盖，与原版同位置
 - 正确的群系颜色：远景的草色/水色与近处一致
-- 纯桥接层：无 mixin、无 Access Transformer、无反射
+- 纯桥接层：无 mixin、无 Access Transformer；DH 走公开 API、TD 走反射桥（init 期一次性解析）
 
 ## 依赖与版本
 
@@ -126,11 +126,46 @@ decoration_water_background = true
 升级新版本后新增键不显示在文件里时，删除 toml 让它重新生成即可。
 配置改动需重启游戏生效。
 
+## 从源码构建
+
+\
+gradlew buildAndCollect
+\
+
+产物收进根 `build/libs/`（六节点 dev jar 各一份）。需要 JDK 25 跑 Gradle、JDK 17 与 21 做节点编译；toolchain 解析只认 `org.gradle.java.installations.paths`（逗号分隔、正斜杠），写进 `%USERPROFILE%\.gradle\gradle.properties` 最稳。**别把 32 位 JDK 混进 paths**：管线里反编译步骤固定 `-Xmx4G`，32 位 JVM 在那里炸出一句高度误导的 `The specified size exceeds the maximum representable size`——那是寻址上限，不是参数写错。
+
+### maven.neoforged.net 不可达的网络
+
+症状：`Could not resolve net.neoforged:...`，或 NFRT 进程死于该域的连接重置。三件套：
+
+1. **forgecdn 仓库**（已内建，零操作）：`build.forge.gradle.kts` / `build.neoforge.gradle.kts` 声明了 NeoForged 官方文件 CDN `neoforged.forgecdn.net/releases`（与官方 releases 仓同源），`net.neoforged` / `net.minecraftforge` 系构件经它解析。
+2. **init 脚本**（补全网无镜像的伞 pom）：`net.neoforged:minecraft-dependencies` 只发布在死仓；仓库内 `maven-mirror/` 存了它的 pom/module（1.20.1 / 1.21.1 / 1.21.11）。启用：
+
+   \
+set TD_MIRROR=1
+gradlew -I scripts/td-mirror.init.gradle buildAndCollect
+\
+
+   脚本会摘掉各项目死仓并头插 `maven-mirror/`；想常驻就复制到 `<GRADLE_USER_HOME>/init.d/`。
+3. **NFRT 缓存预填**（只有 forge 节点需要）：`createMinecraftArtifacts` 由 NeoForm Runtime 独立进程执行，少量构建输入件它自己拉、不经过 Gradle 仓库，冷缓存会卡死在 `maven.neoforged.net`。把这五件从 forgecdn 下进 `<GRADLE_USER_HOME>\caches\neoformruntime\artifacts`（URL = `https://neoforged.forgecdn.net/releases/` + 下表相对路径，SHA256 已对证官方件）：
+
+   | 构件 | artifacts 下的相对路径 | 体积 |
+   | ---- | ---- | ---- |
+   | mcp_config | `de/oceanlabs/mcp/mcp_config/1.20.1-20230612.114412/mcp_config-1.20.1-20230612.114412.zip` | 1.7 MB |
+   | mergetool | `net/minecraftforge/mergetool/1.1.7/mergetool-1.1.7-api.jar` | 2.6 KB |
+   | ForgeAutoRenamingTool | `net/minecraftforge/ForgeAutoRenamingTool/1.0.2/ForgeAutoRenamingTool-1.0.2-all.jar` | 0.4 MB |
+   | forgeflower | `net/minecraftforge/forgeflower/2.0.629.0/forgeflower-2.0.629.0.jar` | 0.9 MB |
+   | annotations | `org/jetbrains/annotations/24.0.1/annotations-24.0.1.jar` | 30 KB |
+
+   1.21.x 的 neoforge 节点不用预填：工具件走 Gradle 层解析（第 1 件覆盖）后注入 NFRT。Mojang piston 数据与 Forge maven 在这类网络下直连仍可达。
+
+有全局代理的话，以上全部无需理会。
+
 ## 实现原理
 
 ### 架构：纯桥接层
 
-无 mixin、无 Access Transformer、无反射，全部走两端公开 API：DH 的 `DhApi.worldGenOverrides` 与 TD 的 `LocalTerrainProvider` 静态门面。23 个类、四个包，职责正交：
+无 mixin、无 Access Transformer。DH 侧走公开 API（`DhApi.worldGenOverrides`）；TD 侧是反射桥 `TdHostBridge`——init 期 `Class.forName` 能力探测 + MethodHandle 一次性解析，运行期零反射查找，TD 缺席时整桥静默降级。23 个类、四个包，职责正交：
 
 | 包             | 职责                                                                                                                                                                                          |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -237,7 +272,7 @@ When a world is freshly created, DH needs a warm-up: a large batch of chunks is 
 - Distant structures: same positions as vanilla (villages, monuments, mineshafts, ...), detail simplified
 - Distant vegetation: trees, flowers, snow cover, same positions as vanilla
 - Correct biome colors at distance
-- Pure bridge layer: no mixins, no Access Transformers, no reflection
+- Pure bridge layer: no mixins, no Access Transformers; DH via its public API, TD via a reflection bridge (resolved once at init)
 
 ## Dependencies
 
@@ -323,11 +358,46 @@ Memory note: `useBiomeSurface=true` is about 520MB, false about 150MB (measured)
 If new keys added by an upgrade do not show up in the file, delete the toml and it regenerates.
 Config changes take effect after restarting the game.
 
+## Building from Source
+
+\
+gradlew buildAndCollect
+\
+
+Artifacts land in the root `build/libs/` (one dev jar per node). JDK 25 runs Gradle; node compilation needs JDK 17 and 21. Toolchain resolution trusts `org.gradle.java.installations.paths` (comma-separated, forward slashes) — spell them out in `%USERPROFILE%\.gradle\gradle.properties`. **Keep 32-bit JDKs out of that list**: the pipeline's decompile step pins `-Xmx4G`, and a 32-bit JVM dies there with a deeply misleading `The specified size exceeds the maximum representable size` — that is the address-space ceiling, not a typo in the flag.
+
+### Networks where maven.neoforged.net is unreachable
+
+Symptoms: `Could not resolve net.neoforged:...`, or an NFRT process dying on connection resets to that host. Three-part kit:
+
+1. **forgecdn repository** (already built in, zero action): `build.forge.gradle.kts` / `build.neoforge.gradle.kts` declare NeoForged's official file CDN `neoforged.forgecdn.net/releases` (same source as the official releases repo); `net.neoforged` / `net.minecraftforge` artifacts resolve through it.
+2. **init script** (covers the umbrella pom no public mirror carries): `net.neoforged:minecraft-dependencies` is only published on the dead host; the in-repo `maven-mirror/` holds its pom/module (1.20.1 / 1.21.1 / 1.21.11). Enable with:
+
+   \
+set TD_MIRROR=1
+gradlew -I scripts/td-mirror.init.gradle buildAndCollect
+\
+
+   The script strips each project's dead repos and front-inserts `maven-mirror/`. For an always-on setup, copy it into `<GRADLE_USER_HOME>/init.d/`.
+3. **NFRT cache pre-fill** (forge node only): `createMinecraftArtifacts` runs as a separate NeoForm Runtime process that fetches a few build inputs itself, outside Gradle repositories; a cold cache stalls on `maven.neoforged.net`. Drop these five files into `<GRADLE_USER_HOME>\caches\neoformruntime\artifacts` (URL = `https://neoforged.forgecdn.net/releases/` + the relative path below; SHA256 verified against the official repo):
+
+   | Artifact | Path under artifacts | Size |
+   | ---- | ---- | ---- |
+   | mcp_config | `de/oceanlabs/mcp/mcp_config/1.20.1-20230612.114412/mcp_config-1.20.1-20230612.114412.zip` | 1.7 MB |
+   | mergetool | `net/minecraftforge/mergetool/1.1.7/mergetool-1.1.7-api.jar` | 2.6 KB |
+   | ForgeAutoRenamingTool | `net/minecraftforge/ForgeAutoRenamingTool/1.0.2/ForgeAutoRenamingTool-1.0.2-all.jar` | 0.4 MB |
+   | forgeflower | `net/minecraftforge/forgeflower/2.0.629.0/forgeflower-2.0.629.0.jar` | 0.9 MB |
+   | annotations | `org/jetbrains/annotations/24.0.1/annotations-24.0.1.jar` | 30 KB |
+
+   The 1.21.x neoforge nodes need no pre-fill: their tool artifacts resolve at the Gradle layer (covered by item 1) and get injected into NFRT. Mojang piston data and Forge maven downloads remain directly reachable on such networks.
+
+With a global proxy, ignore all of the above.
+
 ## How It Works
 
 ### Architecture: a pure bridge layer
 
-No mixins, no Access Transformers, no reflection—everything goes through the two sides' public APIs: DH's `DhApi.worldGenOverrides` and TD's `LocalTerrainProvider` static facade. 23 classes across four packages, orthogonal responsibilities:
+No mixins, no Access Transformers. The DH side goes through its public API (`DhApi.worldGenOverrides`); the TD side is a reflection bridge (`TdHostBridge`) — init-time `Class.forName` capability probing plus one-time MethodHandle resolution, zero reflective lookups at runtime, silent degradation when TD is absent. 23 classes across four packages, orthogonal responsibilities:
 
 | Package        | Responsibility                                                                                                                                                                                                                             |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
