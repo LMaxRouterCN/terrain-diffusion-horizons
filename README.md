@@ -128,9 +128,9 @@ decoration_water_background = true
 
 ## 从源码构建
 
-\
+```
 gradlew buildAndCollect
-\
+```
 
 产物收进根 `build/libs/`（六节点 dev jar 各一份）。需要 JDK 25 跑 Gradle、JDK 17 与 21 做节点编译；toolchain 解析只认 `org.gradle.java.installations.paths`（逗号分隔、正斜杠），写进 `%USERPROFILE%\.gradle\gradle.properties` 最稳。**别把 32 位 JDK 混进 paths**：管线里反编译步骤固定 `-Xmx4G`，32 位 JVM 在那里炸出一句高度误导的 `The specified size exceeds the maximum representable size`——那是寻址上限，不是参数写错。
 
@@ -141,10 +141,10 @@ gradlew buildAndCollect
 1. **forgecdn 仓库**（已内建，零操作）：`build.forge.gradle.kts` / `build.neoforge.gradle.kts` 声明了 NeoForged 官方文件 CDN `neoforged.forgecdn.net/releases`（与官方 releases 仓同源），`net.neoforged` / `net.minecraftforge` 系构件经它解析。
 2. **init 脚本**（补全网无镜像的伞 pom）：`net.neoforged:minecraft-dependencies` 只发布在死仓；仓库内 `maven-mirror/` 存了它的 pom/module（1.20.1 / 1.21.1 / 1.21.11）。启用：
 
-   \
+```
 set TD_MIRROR=1
 gradlew -I scripts/td-mirror.init.gradle buildAndCollect
-\
+```
 
    脚本会摘掉各项目死仓并头插 `maven-mirror/`；想常驻就复制到 `<GRADLE_USER_HOME>/init.d/`。
 3. **NFRT 缓存预填**（只有 forge 节点需要）：`createMinecraftArtifacts` 由 NeoForm Runtime 独立进程执行，少量构建输入件它自己拉、不经过 Gradle 仓库，冷缓存会卡死在 `maven.neoforged.net`。把这五件从 forgecdn 下进 `<GRADLE_USER_HOME>\caches\neoformruntime\artifacts`（URL = `https://neoforged.forgecdn.net/releases/` + 下表相对路径，SHA256 已对证官方件）：
@@ -360,9 +360,9 @@ Config changes take effect after restarting the game.
 
 ## Building from Source
 
-\
+```
 gradlew buildAndCollect
-\
+```
 
 Artifacts land in the root `build/libs/` (one dev jar per node). JDK 25 runs Gradle; node compilation needs JDK 17 and 21. Toolchain resolution trusts `org.gradle.java.installations.paths` (comma-separated, forward slashes) — spell them out in `%USERPROFILE%\.gradle\gradle.properties`. **Keep 32-bit JDKs out of that list**: the pipeline's decompile step pins `-Xmx4G`, and a 32-bit JVM dies there with a deeply misleading `The specified size exceeds the maximum representable size` — that is the address-space ceiling, not a typo in the flag.
 
@@ -373,10 +373,10 @@ Symptoms: `Could not resolve net.neoforged:...`, or an NFRT process dying on con
 1. **forgecdn repository** (already built in, zero action): `build.forge.gradle.kts` / `build.neoforge.gradle.kts` declare NeoForged's official file CDN `neoforged.forgecdn.net/releases` (same source as the official releases repo); `net.neoforged` / `net.minecraftforge` artifacts resolve through it.
 2. **init script** (covers the umbrella pom no public mirror carries): `net.neoforged:minecraft-dependencies` is only published on the dead host; the in-repo `maven-mirror/` holds its pom/module (1.20.1 / 1.21.1 / 1.21.11). Enable with:
 
-   \
+```
 set TD_MIRROR=1
 gradlew -I scripts/td-mirror.init.gradle buildAndCollect
-\
+```
 
    The script strips each project's dead repos and front-inserts `maven-mirror/`. For an always-on setup, copy it into `<GRADLE_USER_HOME>/init.d/`.
 3. **NFRT cache pre-fill** (forge node only): `createMinecraftArtifacts` runs as a separate NeoForm Runtime process that fetches a few build inputs itself, outside Gradle repositories; a cold cache stalls on `maven.neoforged.net`. Drop these five files into `<GRADLE_USER_HOME>\caches\neoformruntime\artifacts` (URL = `https://neoforged.forgecdn.net/releases/` + the relative path below; SHA256 verified against the official repo):
