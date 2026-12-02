@@ -1,5 +1,5 @@
 // NeoForge 节点构建脚本 (TDH: LogFilter 模板 + DH 本地 jar; 1.21.1 + 1.21.11 两节点)
-// 本地不构建 (net.neoforged 构件走 maven.neoforged.net, 本地 SNI 阻断, 见 [长期记忆: 032]), 仅 CI 构建
+// 本地可构建 (2026-12-02 探针实证 1.21.1/1.21.11 冷链绿: forgecdn+init 覆盖全部构件, 工具件走 Gradle 层解析注入 NFRT, 见 README 编译章节); 旧 "仅 CI" 结论作废
 plugins {
 	id("mod-platform")
 	id("net.neoforged.moddev")

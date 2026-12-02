@@ -1,0 +1,56 @@
+// td-mirror.init.gradle -- 公共版镜像旁路: maven.neoforged.net 不可达网络 (SNI/DNS 阻断) 的仓库内解药
+// Public in-repo mirror bypass for networks where maven.neoforged.net is unreachable.
+// 用法 (Usage):
+//   1) 设环境变量 TD_MIRROR 为任意非空值 (cmd: set TD_MIRROR=1 / PowerShell: $env:TD_MIRROR='1')
+//   2) gradlew 追加参数 -I scripts/td-mirror.init.gradle; 或把本文件复制到 <GRADLE_USER_HOME>/init.d/ 常驻
+// 行为 (与作者全局版同构):
+//   1. 摘除各项目里 URL 含 maven.neoforged.net 的死仓 -- Gradle 顺序查仓, 连接失败会中止整个 artifact 解析
+//   2. 头插仓库内 maven-mirror/ (content filter 限 net.neoforged 组): 承载全网无镜像的
+//      net.neoforged:minecraft-dependencies 伞 pom (1.20.1/1.21.1/1.21.11, NeoForge 团队 piston 自产件)
+//   3. 其余 net.neoforged 构件由 build 脚本内建的 neoforged.forgecdn.net 源覆盖 (官方文件 CDN, 与官方仓同源)
+// 幂等: 仓库名 TDMirror 与作者全局版一致, findByName 守卫, 双装不重复注入。
+// [gradle 9 + stonecutter 兼容] 不触碰项目容器, 用 addProjectEvaluationListener 官方 API;
+// 镜像目录经 BuildListener.settingsEvaluated 从 rootDir 解析 -- 仅当该 rootDir 下确有 maven-mirror/
+// 才采纳, build-logic 等 included build 的 settings 回调不会把路径覆盖到其自身根。
+if (System.getenv('TD_MIRROR')) {
+    def mirror = new File[1]
+    gradle.addBuildListener(new BuildListener() {
+        void settingsEvaluated(Settings settings) {
+            def d = new File(settings.rootDir, 'maven-mirror')
+            if (d.isDirectory()) { mirror[0] = d }
+        }
+        void buildStarted(Gradle g) { }
+        void projectsLoaded(Gradle g) { }
+        void projectsEvaluated(Gradle g) { }
+        void buildFinished(BuildResult r) { }
+    })
+    gradle.addProjectEvaluationListener(new ProjectEvaluationListener() {
+        void beforeEvaluate(Project project) { }
+        void afterEvaluate(Project project, ProjectState state) {
+            if (state.failure != null) { return } // 评估已失败: 不动仓库, 原样上抛
+            def mirrorDir = mirror[0]
+            if (mirrorDir == null || !mirrorDir.isDirectory()) { return } // 目录不在: 静默不注入
+            def p = project
+            def dead = []
+            p.repositories.each { r ->
+                def u = null
+                try { u = r.url } catch (ignored) { }
+                if (u != null && u.toString().contains('maven.neoforged.net')) { dead << r }
+            }
+            dead.each { r ->
+                println "[td-mirror] ${p.path}: remove dead repo ${r.name} (${r.url})"
+                p.repositories.remove(r)
+            }
+            if (p.repositories.findByName('TDMirror') == null) {
+                def m = p.repositories.maven { r ->
+                    r.name = 'TDMirror'
+                    r.url = mirrorDir.toURI()
+                    r.content { c -> c.includeGroup('net.neoforged'); c.includeGroup('net.neoforged.accesstransformers') }
+                }
+                p.repositories.remove(m)
+                p.repositories.add(0, m)
+                println "[td-mirror] ${p.path}: TDMirror injected at index 0 (maven-mirror)"
+            }
+        }
+    })
+}

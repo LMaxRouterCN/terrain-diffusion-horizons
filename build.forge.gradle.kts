@@ -1,6 +1,6 @@
 // Forge 节点构建脚本 (TDH: LogFilter 模板 + DH 本地 jar; 1.20.1 单节点, D1 日常活跃)
-// 本地构建配方: C 盘默认 home (moddev 2.0.147 marker 缓存在 C) + TD_MIRROR=1 + zulu-17 + D:\temp
-// (修正四件套, 见 [长期记忆: 089/032]; neo 节点才必须走 CI)
+// 本地构建: 任意 GRADLE_USER_HOME 均可 (2026-12-02 六节点探针实证, 含 1.20.1-forge 全冷链绿)
+// 受限网络三件套见 README 编译章节; paths 只列 64 位 JDK — 32 位在 NFRT decompile -Xmx4G 处炸 (见 [长期记忆: 032] 同源网络坑)
 plugins {
 	id("mod-platform")
 	id("net.neoforged.moddev.legacyforge")
@@ -61,6 +61,13 @@ legacyForge {
 
 repositories {
 	mavenCentral()
+	// [TDH] NeoForged 官方文件 CDN: maven.neoforged.net 在本地被 SNI 阻断 (见 [长期记忆: 032]),
+	// forgecdn.net/releases 与官方 releases 仓同源且直连可达 (2026-12-01 实测); CI 上同样可达, content filter 限 net.neoforged 系组
+	// (对称 build.neoforge.gradle.kts 同款声明; legacyforge 链的 neoform-runtime 等构件解析亦受益)
+	maven("https://neoforged.forgecdn.net/releases/") {
+		name = "NeoForgedCDN"
+		content { includeGroup("com.google.code.gson"); includeGroup("cpw.mods"); includeGroup("info.picocli"); includeGroup("io.codechicken"); includeGroup("net.fabricmc"); includeGroup("net.minecraftforge"); includeGroup("net.neoforged"); includeGroup("net.neoforged.accesstransformers"); includeGroup("net.neoforged.fancymodloader"); includeGroup("net.neoforged.installertools"); includeGroup("net.neoforged.jst"); includeGroup("org.eclipse.jdt") }
+	}
 }
 
 dependencies {
