@@ -18,7 +18,6 @@ ref-stonecutter/
 
 versions/
 .env
-.agent/
 # local agent memory & stonecutter active version (not for repo)
 .sc_active_version
 # TDMirror 本地 maven 镜像仓 (init.d/td-mirror.init.gradle 指向, 自产件无全网镜像; 注意 git clean -x 会连带删除)

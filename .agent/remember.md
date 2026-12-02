@@ -1,0 +1,1 @@
+actions 升级已完成 (12-02): 全系 checkout v7 / setup-java v6 / setup-gradle v6 / upload-artifact v7 / git-cliff 留 v4 (其主线即 v4.9.1)。第五跑 46776252252 全绿 4m26s, Node20+setup-java 双警告 ANNOTATIONS 清零实证。案卷入长期记忆。剩余悬置: README 话术 (max 说一会再说) / release.yml PUB_* 变量 (首跑验证, 需 tag push 触发) / ca624b3 封存 (本地归档分支 ahead 1) / v1.1.0 tag 重打与否。无进行中子任务, 待命。
