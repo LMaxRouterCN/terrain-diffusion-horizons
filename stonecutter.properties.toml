@@ -7,7 +7,7 @@ name = "Terrain Diffusion Horizons"
 # 非 v1.0.0 gradle.properties 的 maven group (com.lmaxrouter) — LogFilter 踩坑:
 # entrypoints 拼错 = 运行期 ClassNotFound (2026-11-03 构建修复实证)
 group = "com.lmaxrouter.terraindiffusionhorizons"
-version = "1.2.0"
+version = "1.2.1"
 channel_tag = ""
 description = """
 Distant Horizons LOD data source bridged from the Terrain Diffusion pipeline. Compatible with the Terrain Diffusion fork (full feature set) and upstream Terrain Diffusion (degraded mode: no river water surface / biome tint).
