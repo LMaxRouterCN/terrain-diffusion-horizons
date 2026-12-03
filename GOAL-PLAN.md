@@ -514,7 +514,7 @@ W 必修 / A1 必修 / A2 必修 / B1 建议保 / B2 倾向改 / B3 倾向改 / 
 ## 2026-11-21 上午 · C批·C-light 多段折叠 + B案贴地换色
 
 - 动机: C 批首跑列段 92 万落盘但视觉 = 通天单色柱 (旧 columnTop 单段: 整列首块色, 腿/内腔/层全糊); 路/农田埋地无观感 (表面段与结构段零交互).
-- C-light 折叠端 (AssembleCore.columnTop 全重写): 自顶向下单趟状态机 — 空气/structure_void 闭合段; 同块延伸; 异块且名额内 (segCount+1 < limit) 闭合+开新; 名额尽吞底 (块色保持段首, 保高不浮空); 空 section = 16 格空气同闭合 (塔尖/柱基同 id 不跨 section 误并); 列底 flush. limit = structureColumnSegments (默认 6); **limit=1 恰好复现旧单段 = 配置级回滚开关**. runBlock 用 Block 单例 ==, id 仅 emit 时取.
+- C-light 折叠端 (AssembleCore.columnTop 全重写): 自顶向下单趟状态机 — 空气/structure_void 闭合段; 同块延伸; 异块且名额内 (segCount+1 < limit) 闭合+开新; 名额尽吞底 (块色保持段首, 保高不浮空); 空 section = 16 格空气同闭合 (塔尖/柱基同 id 不跨 section 误并); 列底 flush. limit = structureColumnSegments (默认 6); **limit=1 恰好复现旧单段 = 配置级回滚开关**. runBlock 用 Block 单例 ==, id 仅 emit 时取. 2026-12-03 变更: 配置键 column_segments 整删 — 段数上限取消, 每处异块切新段 (max 拍板: 完全还原), 吞底分支退场, limit=1 回滚开关随之消亡 [长期记忆: 214].
 - 消费端 (TdDhWorldGenerator): structSegs 改 List[cols*cols] 列链 (dl0 块坐标与数据点 1:1 — TdLodTranslator 实证; 曾疑 dl>0 块偏移越界丢段, 证伪: 声明 [0,0] + 守卫拦非 dl0). 平铺: 倒读自底向上, sTop<=coverTop 跳过 (埋地/水下), 截断裁剪, 缝隙 air 垫 (DH 段堆叠不变量), wrapper 失败段降级 air.
 - B 案贴地换色: 列内首个 segTop <= solidTop 段, 差 <= surfaceBlendDepth (默认 3, 负=关) → 表面 1 格结构色, 床段拆两截; 换色列禁花草帽 (修麦田混花); 水列不换 (海面语义, 沉船归 D 案). 白捡: 灯柱 = fence+torch 帽, 女巫小屋分层.
 - 构建+部署: BUILD SUCCESSFUL 24s (唯一警告 = 树格遗留 BIOME_INFO_NOISE 有意 deprecation); jar 79828B 部署 TEST mods, MD5 双绿.

@@ -267,26 +267,21 @@ public final class TdStructureAssembleCore implements LaneCore {
 
     /**
      * 单列多段折叠 (C-light): 自顶向下单趟, blockId 变化处切段, 空气/structure_void 闭合段;
-     * 段数上限可配 (structureColumnSegments, 默认 6; =1 恰好复现旧单段行为 = 配置级回滚).
+     * 段数不设上限 — 每处块变化都切新段, 完全还原结构外观 (旧上限配置已删 [长期记忆: 214]).
      * surfaceHint 随段携带 (列级 beard 投影事实 [长期记忆: 156]), 不参与折叠逻辑.
      *
-     * <p>超限吞底: 名额用尽时当前段吸收后续异块延伸到列底 (块色保持段首块, 高度不浮空);
-     * 已被空气闭合后名额已满的后续内容丢弃 (极端深结构兜底, 默认值下罕见).
-     * 空 section = 16 格空气, 同样闭合 (塔尖与柱基同 id 不得跨空 section 误并段).</p>
+     * <p>空 section = 16 格空气, 同样闭合 (塔尖与柱基同 id 不得跨空 section 误并段).</p>
      */
     private void columnTop(TdSilentLevel level, LevelChunkSection[] sections, int wx, int wz, boolean surfaceHint, List<LanePayload> out) {
-        final int limit = Math.max(1, TdConfig.get().structureColumnSegments); // >=1 防御 (0/负 = 退单段)
         Block runBlock = null; // 当前段块单例 (== 比较; id 仅 emit 时取, 每段一次 getKey)
         int runTop = 0;       // 段顶 y (开段时定格; 半开区间 [runBottom, runTop+1))
-        int runBottom = 0;    // 段底 y (同块/吞底向下延伸)
-        int segCount = 0;     // 已 emit 段数
+        int runBottom = 0;    // 段底 y (同块向下延伸)
         for (int si = sections.length - 1; si >= 0; si--) {
             LevelChunkSection s = sections[si];
             if (s == null || s.hasOnlyAir()) {
                 if (runBlock != null) { // 空 section: 闭合段
                     out.add(new LaneSegment(wx, wz, runBottom, runTop + 1,
                             BuiltInRegistries.BLOCK.getKey(runBlock).toString(), surfaceHint));
-                    segCount++;
                     runBlock = null;
                 }
                 continue;
@@ -300,27 +295,24 @@ public final class TdStructureAssembleCore implements LaneCore {
             int yAbs = level.getMinBuildHeight() + (si << 4) + y; // section 底自算 [1.20.1 无 bottomBlockY 字段]
             //?}
                 boolean airLike = st.isAir() || blk == Blocks.STRUCTURE_VOID; // void 按 air 防御过滤 (落盘与否未实证)
-                // 闭合: 空气 / 异块且还有切换名额 (闭合后可开新段)
-                if (runBlock != null && (airLike || (blk != runBlock && segCount + 1 < limit))) {
+                // 闭合: 空气 / 异块 (闭合后开新段)
+                if (runBlock != null && (airLike || blk != runBlock)) {
                     out.add(new LaneSegment(wx, wz, runBottom, runTop + 1,
                             BuiltInRegistries.BLOCK.getKey(runBlock).toString(), surfaceHint));
-                    segCount++;
                     runBlock = null;
                 }
                 if (!airLike) {
-                    if (runBlock == null) { // 开新段 (名额已满 = 封顶后内容, 丢弃)
-                        if (segCount < limit) {
-                            runBlock = blk;
-                            runTop = yAbs;
-                            runBottom = yAbs;
-                        }
-                    } else { // 吞: 同块延伸 / 异块但名额用尽 (吞底, 块色保持段首)
+                    if (runBlock == null) { // 开新段
+                        runBlock = blk;
+                        runTop = yAbs;
+                        runBottom = yAbs;
+                    } else { // 同块向下延伸 (段底)
                         runBottom = yAbs;
                     }
                 }
             }
         }
-        if (runBlock != null) { // 列底 flush: 开放段 (吞底态延伸到列底)
+        if (runBlock != null) { // 列底 flush: 开放段延伸到列底
             out.add(new LaneSegment(wx, wz, runBottom, runTop + 1,
                     BuiltInRegistries.BLOCK.getKey(runBlock).toString(), surfaceHint));
         }

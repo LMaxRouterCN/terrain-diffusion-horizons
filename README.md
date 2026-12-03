@@ -72,7 +72,6 @@ TDH 针对 DH 3.3.3 开发并实测通过。其余版本未测试。
 | `structure.enabled`                    | `true`                                             | 远景结构总开关                                                                       |
 | `structure.async`                      | `true`                                             | 异步：先出地形，结构算完自动补上；false = 等结构算完一起显示           |
 | `structure.pad_chunks`                 | `16`                                               | 扫描外扩（区块数）：防止横跨边界的大型结构被截断                                     |
-| `structure.column_segments`            | `6`                                                | 结构每列的方块层数上限；1 = 旧行为（单层）；层数多还原度高、渲染开销大               |
 | `structure.surface_blend_depth`        | `3`                                                | 埋地结构表面染色深度，只对会改造地表的结构（路/农田等）生效；负数 = 关闭             |
 | `features.enabled`                     | `true`                                             | 远景植被总开关（上面的花草色斑是独立开关，不受此项影响）                             |
 | `features.async`                       | `true`                                             | 同 structure.async                                                                   |
@@ -101,7 +100,6 @@ grassColoring = false
 enabled = true
 async = true
 pad_chunks = 16
-column_segments = 6
 surface_blend_depth = 3
 
 [features]
@@ -209,7 +207,7 @@ TD chunk 侧的表面方块 = vanilla `SurfaceSystem.buildSurface` × TD BiomeSo
 
 两条车道（`structure` / `features`）：计算核心是纯函数，调度外壳决定同步或异步（默认异步——地形 LOD 先出图，车道算完由刷新钩子请求 DH 重拉该 region 补全；同步模式一次成型，无刷新闪烁）。
 
-- 结构：与 vanilla 同 seed 的撒点数学定址（外扩扫描防跨 region 截断），命中后在哑世界（纯内存 ProtoChunk，真世界零副作用）里跑真结构生成器，产出按列折叠成段（上限 `column_segments`）；贴地段表面换色（`surface_blend_depth`）。
+- 结构：与 vanilla 同 seed 的撒点数学定址（外扩扫描防跨 region 截断），命中后在哑世界（纯内存 ProtoChunk，真世界零副作用）里跑真结构生成器，产出按列折叠成段；贴地段表面换色（`surface_blend_depth`）。
 - 地物装饰：逐 chunk 复刻 vanilla 群系装饰循环（同款 `setDecorationSeed` 确定流），经装饰视图放置树、花草与雪（背景三态：床 / 水 / 空气，写入优先）；只跑 dl0。
 
 ### 性能设计
@@ -296,7 +294,6 @@ Config file: `config/terrain-diffusion-mc/terrain-diffusion-horizons.toml` (gene
 | `structure.enabled`                    | `true`                                             | Distant structures master switch                                                                                                |
 | `structure.async`                      | `true`                                             | Async: terrain appears first, structures fill in when done; false = wait for structures                   |
 | `structure.pad_chunks`                 | `16`                                               | Scan padding (chunks): keeps large structures straddling borders from being clipped                                             |
-| `structure.column_segments`            | `6`                                                | Block layers per structure column; 1 = legacy single layer; more layers = more faithful, more render cost                       |
 | `structure.surface_blend_depth`        | `3`                                                | Buried-structure recolor depth, only for structures that reshape the surface (roads, farmland); negative = off                  |
 | `features.enabled`                     | `true`                                             | Distant vegetation master switch (flower speckle above has its own switch)                                                      |
 | `features.async`                       | `true`                                             | Same as `structure.async`                                                                                                       |
@@ -325,7 +322,6 @@ grassColoring = false
 enabled = true
 async = true
 pad_chunks = 16
-column_segments = 6
 surface_blend_depth = 3
 
 [features]
@@ -433,7 +429,7 @@ With `vegetation.coloring` enabled, dry column tops get deterministic-hash color
 
 Two lanes (`structure` / `features`): pure-function compute cores behind a scheduling shell that picks sync or async (default async—terrain LOD publishes first, and a refresh hook asks DH to re-pull each region once the lane finishes; sync mode renders once, no flicker).
 
-- Structures: same-seed placement math as vanilla (padded scan guards cross-region clipping); hits run the real structure generator inside a silent world (in-memory ProtoChunk, zero side effects), folded into column segments (cap `column_segments`); near-surface segments recolor the top block (`surface_blend_depth`).
+- Structures: same-seed placement math as vanilla (padded scan guards cross-region clipping); hits run the real structure generator inside a silent world (in-memory ProtoChunk, zero side effects), folded into column segments; near-surface segments recolor the top block (`surface_blend_depth`).
 - Decoration: replays vanilla's per-chunk biome decoration loop (same `setDecorationSeed` deterministic stream), placing trees, flowers and snow through a decoration view (three-state background: bed / water / air, writes take priority); runs at dl0 only.
 
 ### Performance design

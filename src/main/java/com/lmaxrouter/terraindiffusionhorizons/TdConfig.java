@@ -77,8 +77,6 @@ public final class TdConfig {
     public boolean structureAsync = true;
     /** [structure] 扫描外扩 (chunk; L3 组装: bbox 跨 region 界的结构防截断; 默认 16 = 256 块 >= mansion 尺度). */
     public int structurePadChunks = 16;
-    /** [structure] 列折叠段数上限 (C-light 多段折叠; 1 = 旧单段行为 = 配置级回滚; 小 = 省 FPS). */
-    public int structureColumnSegments = 6;
 
     /** [structure] 贴地换色深度 (B 案: 埋地结构顶段距地表 &lt;= 此值时表面 1 格换结构块色; 负 = 关闭). */
     public int structureSurfaceBlendDepth = 3;
@@ -165,8 +163,7 @@ public final class TdConfig {
         cfg.structureAsync = c.getOrElse(List.of("structure", "async"), Boolean.TRUE);
         // [L3] 组装扫描外扩 (chunk): bbox 跨 region 界的结构防截断 (默认 16 = 256 块 >= mansion 尺度)
         cfg.structurePadChunks = c.getOrElse(List.of("structure", "pad_chunks"), 16);
-        // [C批·C-light] 列折叠段数上限 / [C批·B案] 贴地换色深度
-        cfg.structureColumnSegments = c.getOrElse(List.of("structure", "column_segments"), 6);
+        // [C批·B案] 贴地换色深度
         cfg.structureSurfaceBlendDepth = c.getOrElse(List.of("structure", "surface_blend_depth"), 3);
         cfg.featuresEnabled = c.getOrElse(List.of("features", "enabled"), Boolean.TRUE);
         cfg.featuresAsync = c.getOrElse(List.of("features", "async"), Boolean.TRUE);
@@ -247,11 +244,6 @@ public final class TdConfig {
             # 扫描外扩 (区块数): 结构可能横跨扫描边界, 外扩防止大型结构被截断 (默认 16 已足够).
             # Scan padding (chunks): structures may straddle the scan border, padding keeps large ones from being clipped (default 16 is enough).
             pad_chunks = 16
-            # 结构每列的方块层数上限 (如小屋的柱/墙/顶分层):
-            # Max block layers per structure column (e.g. a hut's pillars/walls/roof):
-            # 1 = 旧行为 (每列一层); 层数多越还原, 渲染开销也越高, 6 为实测平衡值.
-            # 1 = legacy single layer; more layers = more faithful but costlier to render, 6 is the measured balance.
-            column_segments = 6
             # 埋地结构表面染色: 埋在地下的结构 (路/农田) 顶面距地表 <= 此值时,
             # 地表 1 格换用结构方块的颜色; 负数 = 关闭. 悬空结构不受影响.
             # Buried-structure recolor: when a buried structure's (roads/farmland) top is within this depth of the surface,
