@@ -24,23 +24,15 @@ TD 世界缩放 6：稳态约 700 chunks/s，峰值约 1500 chunks/s。
 
 世界刚创建时 DH 需要预热：大量区块入队并预处理，此期间不会生成 LOD；随后有一小段低速生成期，之后进入正常速度。
 
-## 已知限制
-
-- **远景结构与植被是近似还原，不是逐块复刻**：位置和内容由同种子下的原版生成规则决定，但每列只保留少数几层方块（默认上限 6 层，`column_segments`）。已知缺失：沙漠没有仙人掌和枯灌木、没有红树林、水面没有植物等;树顶积雪以自上而下染白树叶的形式呈现,而非原版的雪片方块。
-- **河岸的沙/砾分布与原版有偏差**：这些是原版在群系交界处的细碎点缀，尺度太小，远景采样拿不到
-- **远景呈台阶状**：越远的一格代表的地越宽，远处几何呈台阶状，是 LOD 的固有特性，无法避免
-- **河谷色带**：远处沿河可见一条色调略异的窄带。河流在数据里是独立群系，草色与两岸略有差异；近距离原版会在群系边界做颜色渐变，远景每格只带一个群系的颜色、没有渐变，差异就以带状露出来
-
 ## 特性
 
-- AI 地形模型直接出 LOD，跳过真实 chunk 生成
-- 群系驱动表面方块：草/沙/雪等地表与原版一致
-- 水体：河流有自己的水面高度，海洋填到海平面；冻河/冻洋有冰盖
-- 河床材质按水流强度分布（沙/砾/黏土），同一位置材质固定
-- 远景结构：与原版同位置生成（村庄、神殿、矿井等），细节简化
-- 远景植被：树、花草、雪盖，与原版同位置
-- 正确的群系颜色：远景的草色/水色与近处一致
-- 纯桥接层：无 mixin、无 Access Transformer；DH 走公开 API、TD 走反射桥（init 期一次性解析）
+TDH（本项目）的 LOD 默认先生成地形，最快；同时异步生成地物和结构——某个 LOD 块生成完成后会更新，这时才显示地物和结构。地物的生成速度相对于地形来说很慢很慢，如果切换到同步模式，它会严重地拖后腿。
+
+地形层的很多东西都是猜测的，只能这样，所以与 MC 原版对不上很正常。
+
+在地物层生成完成后，区块就"基本"和 MC 原版一样了，但依然有偏差。结构可以做到 LOD 与实际生成同位置，基本可以达到与实际 1:1 逐个方块相同；但地物（花草树）很难，逐方块对应基本不可能——要达到逐方块对应，基本就只能真的去生成那个区块。DH 原版应该（？）也是这么干的，但显而易见这样太慢了，慢到我写 TDH 的意义都没有了。这有很明显的缺点，就是 LOD 和实际生成的形状不一样；以及一个算得上小问题——"已生成区块"和"LOD 区块"两边的地物对不上，中间会有很明显的一条接缝，这个应该能解决。
+
+无 mixin、无 Access Transformer；DH 走公开 API、TD 走反射桥（init 期一次性解析）。在 terrain-diffusion-plus（TDP）全版本开发完成后会改掉反射。
 
 ## 依赖与版本
 
@@ -78,7 +70,7 @@ TDH 针对 DH 3.3.3 开发并实测通过。其余版本未测试。
 | `vegetation.coloring`                  | `true`                                             | 花草色斑：远景草地上按该群系花的密度点缀花色（只换颜色，高度不变）                   |
 | `vegetation.grassColoring`             | `false`                                            | 草丛色斑（默认关：远景里草丛与草方块本就同色，一般无需开）                           |
 | `structure.enabled`                    | `true`                                             | 远景结构总开关                                                                       |
-| `structure.async`                      | `true`                                             | 异步：先出地形，结构算完自动补上；false = 等结构算完一起显示（无刷新闪烁）           |
+| `structure.async`                      | `true`                                             | 异步：先出地形，结构算完自动补上；false = 等结构算完一起显示           |
 | `structure.pad_chunks`                 | `16`                                               | 扫描外扩（区块数）：防止横跨边界的大型结构被截断                                     |
 | `structure.column_segments`            | `6`                                                | 结构每列的方块层数上限；1 = 旧行为（单层）；层数多还原度高、渲染开销大               |
 | `structure.surface_blend_depth`        | `3`                                                | 埋地结构表面染色深度，只对会改造地表的结构（路/农田等）生效；负数 = 关闭             |
@@ -165,14 +157,16 @@ gradlew -I scripts/td-mirror.init.gradle buildAndCollect
 
 ### 架构：纯桥接层
 
-无 mixin、无 Access Transformer。DH 侧走公开 API（`DhApi.worldGenOverrides`）；TD 侧是反射桥 `TdHostBridge`——init 期 `Class.forName` 能力探测 + MethodHandle 一次性解析，运行期零反射查找，TD 缺席时整桥静默降级。23 个类、四个包，职责正交：
+无 mixin、无 Access Transformer。DH 侧走公开 API（`DhApi.worldGenOverrides`）；TD 侧是反射桥 `TdHostBridge`——init 期 `Class.forName` 能力探测 + MethodHandle 一次性解析，运行期零反射查找，TD 缺席时整桥静默降级。28 个类、七个包，职责正交：
 
 | 包             | 职责                                                                                                                                                                                          |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 根包           | mod 入口 + 播种式 TOML 配置（`TerrainDiffusionHorizons` / `TdConfig`）                                                                                                                        |
+| 根包           | 通用启动序（`Bootstrap`）+ 播种式 TOML 配置（`TdConfig`）                                                                                                                                     |
 | `dh`           | DH 注册与生命周期（`DhCompat`）、LOD 翻译核心（`TdDhWorldGenerator`）、坐标翻译（`TdLodTranslator`）、群系表面/花草表（`TdSurfaceBlockMap` / `TdFlowerMap`）、车道刷新钩子（`DhRefreshHook`） |
-| `dh.lane`      | 异步车道骨架：纯函数核心 + 调度外壳 + 载荷与缓存键（B1）                                                                                                                                      |
-| `dh.structure` | 结构撒点（vanilla 同 seed 数学）、哑世界组装、群系装饰（B2/L3/L4）                                                                                                                            |
+| `dh.lane`      | 异步车道骨架：纯函数核心 + 调度外壳 + 载荷与缓存键                                                                                                                                            |
+| `dh.structure` | 结构撒点（vanilla 同 seed 数学）、哑世界组装、群系装饰                                                                                                                                        |
+| `platform`     | loader 壳（`FabricMod` / `ForgeMod`）：入口 + config 目录注入，转调通用 `Bootstrap`                                                                                                            |
+| `td`           | TD 反射桥（`TdHostBridge`）+ 数据瓦片 POJO（`TdRiverTile` / `TdHeightmapTile`）
 
 注册链：mod 构造期挂 `DhApiLevelLoadEvent` → 世界加载回调 → 三重守卫（主世界 / TD 世界激活 / seed 可得）→ `registerWorldGeneratorOverride`。世界卸载无反注册 API，由生成器自身 `close()` 清引用。只在主世界工作（硬边界）。
 
@@ -256,23 +250,15 @@ TD world scale 6: about 700 chunks/s steady state, about 1500 chunks/s peak.
 
 When a world is freshly created, DH needs a warm-up: a large batch of chunks is enqueued and preprocessed (no LOD will be generated during this phase), then comes a brief low-speed phase, and full speed after that.
 
-## Known Limitations
-
-- **Distant structures and vegetation are approximations, not block-exact replicas**: positions and content follow vanilla's generation rules under the same seed, but each column keeps only a few block layers (default cap 6, `column_segments`). Known gaps: no cactus or dead bushes in deserts, no mangrove trees, no aquatic plants, among others. Snow on tree canopies appears as a top-down white tint on the foliage rather than vanilla's snow layers.
-- **Riverbank sand/gravel scatter differs from vanilla**: these are vanilla's fine trimmings at biome borders, at a scale too small for distant sampling to pick up
-- **LOD staircase**: at distance one cell covers a wider patch of terrain, so far geometry looks stepped. Inherent to LOD, no fix
-- **River valley tint band**: a narrow strip of slightly off tint along rivers, visible at distance. Rivers are a distinct biome in the data, with grass color slightly different from the banks; vanilla blends colors across biome borders up close, while each distant cell carries a single biome color with no blending, so the difference shows as a band
-
 ## Features
 
-- LODs straight from the AI terrain model, skipping real chunk generation
-- Biome-driven surface blocks: grass/sand/snow match the biome, as in vanilla
-- Water: rivers with their own surface level, oceans filled to sea level, ice on frozen rivers/oceans
-- Riverbed material by water flow strength (sand/gravel/clay); the same spot always gets the same material
-- Distant structures: same positions as vanilla (villages, monuments, mineshafts, ...), detail simplified
-- Distant vegetation: trees, flowers, snow cover, same positions as vanilla
-- Correct biome colors at distance
-- Pure bridge layer: no mixins, no Access Transformers; DH via its public API, TD via a reflection bridge (resolved once at init)
+TDH (this mod) generates terrain first by default, which is the fast part; structures and features generate asynchronously at the same time — once a LOD block finishes generating, it gets updated, and only then do structures and features appear. Feature generation is very, very slow compared to terrain; switching to sync mode would let it drag the whole pipeline down badly.
+
+Much of the terrain layer is guesswork — that's just how it is, so mismatches with vanilla are normal.
+
+Once the feature layer is done, a chunk is "basically" the same as vanilla, though deviations remain. Structures can be placed at the same positions as actual generation, essentially a 1:1 block-for-block match; features (flowers, grass, trees) are the hard part — block-for-block parity would basically require actually generating that chunk. Vanilla DH presumably (?) does it that way too, but that is obviously far too slow — so slow the whole point of writing TDH would be gone. The obvious downside: LOD shapes differ from the actually generated ones; plus a lesser issue — the features on the "real chunk" side and the "LOD chunk" side don't match, leaving a clearly visible seam between them; that one should be fixable.
+
+No mixins, no Access Transformers; DH via its public API, TD via a reflection bridge (resolved once at init). The reflection will be dropped once terrain-diffusion-plus (TDP) has been ported to every version.
 
 ## Dependencies
 
@@ -310,7 +296,7 @@ Config file: `config/terrain-diffusion-mc/terrain-diffusion-horizons.toml` (gene
 | `vegetation.coloring`                  | `true`                                             | Flower speckle: distant grassland gets flower colors at the biome's natural flower density (color only, height unchanged)       |
 | `vegetation.grassColoring`             | `false`                                            | Grass speckle (off by default: distant tall grass and grass blocks already share one color)                                     |
 | `structure.enabled`                    | `true`                                             | Distant structures master switch                                                                                                |
-| `structure.async`                      | `true`                                             | Async: terrain appears first, structures fill in when done; false = wait for structures (no refresh flicker)                    |
+| `structure.async`                      | `true`                                             | Async: terrain appears first, structures fill in when done; false = wait for structures                   |
 | `structure.pad_chunks`                 | `16`                                               | Scan padding (chunks): keeps large structures straddling borders from being clipped                                             |
 | `structure.column_segments`            | `6`                                                | Block layers per structure column; 1 = legacy single layer; more layers = more faithful, more render cost                       |
 | `structure.surface_blend_depth`        | `3`                                                | Buried-structure recolor depth, only for structures that reshape the surface (roads, farmland); negative = off                  |
@@ -397,14 +383,16 @@ With a global proxy, ignore all of the above.
 
 ### Architecture: a pure bridge layer
 
-No mixins, no Access Transformers. The DH side goes through its public API (`DhApi.worldGenOverrides`); the TD side is a reflection bridge (`TdHostBridge`) — init-time `Class.forName` capability probing plus one-time MethodHandle resolution, zero reflective lookups at runtime, silent degradation when TD is absent. 23 classes across four packages, orthogonal responsibilities:
+No mixins, no Access Transformers. The DH side goes through its public API (`DhApi.worldGenOverrides`); the TD side is a reflection bridge (`TdHostBridge`) — init-time `Class.forName` capability probing plus one-time MethodHandle resolution, zero reflective lookups at runtime, silent degradation when TD is absent. 28 classes across seven packages, orthogonal responsibilities:
 
 | Package        | Responsibility                                                                                                                                                                                                                             |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| root           | mod entry + seeded TOML config (`TerrainDiffusionHorizons` / `TdConfig`)                                                                                                                                                                   |
+| root           | shared bootstrap (`Bootstrap`) + seeded TOML config (`TdConfig`)                                                                                                                                                                          |
 | `dh`           | DH registration and lifecycle (`DhCompat`), LOD translation core (`TdDhWorldGenerator`), coordinate translator (`TdLodTranslator`), biome surface/flower tables (`TdSurfaceBlockMap` / `TdFlowerMap`), lane refresh hook (`DhRefreshHook`) |
-| `dh.lane`      | async lane skeleton: pure-function core + scheduling shell + payloads and cache keys (B1)                                                                                                                                                  |
-| `dh.structure` | structure spread (vanilla same-seed math), silent-world assembly, biome decoration (B2/L3/L4)                                                                                                                                              |
+| `dh.lane`      | async lane skeleton: pure-function core + scheduling shell + payloads and cache keys                                                                                                                                                       |
+| `dh.structure` | structure spread (vanilla same-seed math), silent-world assembly, biome decoration                                                                                                                                                          |
+| `platform`     | loader shells (`FabricMod` / `ForgeMod`): entry + config-dir injection into the shared `Bootstrap`                                                                                                                                          |
+| `td`           | TD reflection bridge (`TdHostBridge`) + tile POJOs (`TdRiverTile` / `TdHeightmapTile`)                                                                                                                                                   |
 
 Registration chain: the mod constructor hooks `DhApiLevelLoadEvent`, then the world-load callback runs a triple guard (overworld / TD world active / seed obtainable) and calls `registerWorldGeneratorOverride`. There is no unregister API on world unload; the generator clears its own references in `close()`. Overworld only (hard boundary).
 

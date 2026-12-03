@@ -197,72 +197,103 @@ public final class TdConfig {
     /** 默认 TOML 模板 (播种写盘; 注释即配置的正式文档). */
     private static final String TEMPLATE = """
             # ============================================================
-            # Terrain Diffusion Horizons 配置
+            # Terrain Diffusion Horizons 配置 / Configuration
             # 修改后重启游戏生效 (游戏启动时读取一次).
+            # Restart the game after changes to take effect (read once at game startup).
             # ============================================================
 
             [general]
             # 总开关: false = 关闭本模组, DH 自己生成远景 (需重启游戏生效).
+            # Master switch: false = disable this mod, DH generates distant terrain on its own (restart required).
             enabled = true
 
             [terrain]
             # 兜底表面方块 (原版 ID): 群系表面关闭或解析失败时使用.
+            # Fallback surface block (vanilla ID): used when biome surface is off or resolution fails.
             surfaceBlock = "minecraft:stone"
             # 兜底群系 (原版 ID): 群系表面关闭时远景携带的群系 (影响草色).
+            # Fallback biome (vanilla ID): the biome distant terrain carries when biome surface is off (affects grass color).
             fillerBiome = "minecraft:plains"
             # true = 表面方块按群系 (草/沙/雪, 与原版一致); false = 全用兜底方块 (内存 ~150MB).
+            # true = biome-driven surface blocks (grass/sand/snow, as in vanilla); false = fallback block everywhere (memory ~150MB).
             useBiomeSurface = true
 
             # 群系 key -> 地表方块覆盖 (原版 ID), 只改地表那一格, 空 = 全用默认.
-            # 取消注释并按需增改:
+            # Biome key -> surface block override (vanilla ID); only that top block changes, empty = all default.
+            # 取消注释并按需增改 / Uncomment and edit as needed:
             # [terrain.surfaceBlockOverrides]
             # "minecraft:plains" = "minecraft:snow_block"
 
             [vegetation]
             # 花草色斑: 远景的草地按该群系花的密度点缀花色 (只换颜色, 不改高度).
+            # Flower speckle: distant grassland gets flower colors at the biome's natural density (color only, height unchanged).
             # 近似效果; 开启下方 [features] 的远景植被后, 有植物的区域由真实植物接管.
+            # An approximation; with the [features] vegetation below enabled, planted areas are taken over by real plants.
             coloring = true
             # 草丛色斑: 默认关 — 远景里草丛与草方块本来同色, 无需开.
+            # Grass speckle: off by default — distant tall grass and grass blocks already share one color.
             # 若远景发现草丛与草方块颜色分家, 再开此项.
+            # Turn on only if the two colors visibly diverge at distance.
             grassColoring = false
 
             [structure]
             # 远景结构 (村庄/神殿/矿井等): 位置与原版一致, 细节简化.
+            # Distant structures (villages/temples/mineshafts...): same positions as vanilla, detail simplified.
             # 总开关: false = 不生成远景结构.
+            # Master switch: false = no distant structures.
             enabled = true
             # 异步: true = 地形先出图, 结构算完自动补上 (不拖慢地形出图);
+            # Async: true = terrain appears first, structures fill in when done (never slows terrain down);
             #       false = 同步, 等结构算完一起显示 (一次成型, 无刷新闪烁).
+            #       false = sync, wait for structures and show once (single pass, no refresh flicker).
             async = true
             # 扫描外扩 (区块数): 结构可能横跨扫描边界, 外扩防止大型结构被截断 (默认 16 已足够).
+            # Scan padding (chunks): structures may straddle the scan border, padding keeps large ones from being clipped (default 16 is enough).
             pad_chunks = 16
             # 结构每列的方块层数上限 (如小屋的柱/墙/顶分层):
+            # Max block layers per structure column (e.g. a hut's pillars/walls/roof):
             # 1 = 旧行为 (每列一层); 层数多越还原, 渲染开销也越高, 6 为实测平衡值.
+            # 1 = legacy single layer; more layers = more faithful but costlier to render, 6 is the measured balance.
             column_segments = 6
             # 埋地结构表面染色: 埋在地下的结构 (路/农田) 顶面距地表 <= 此值时,
             # 地表 1 格换用结构方块的颜色; 负数 = 关闭. 悬空结构不受影响.
+            # Buried-structure recolor: when a buried structure's (roads/farmland) top is within this depth of the surface,
+            # the top block takes the structure block's color; negative = off. Suspended structures are unaffected.
             surface_blend_depth = 3
 
             [features]
             # 远景植被 (树/花/雪盖): 位置与原版一致; 花草色斑的开关在上方 [vegetation] 段, 不受此段影响.
+            # Distant vegetation (trees/flowers/snow cover): same positions as vanilla; the flower speckle switch lives in [vegetation] above and is unaffected here.
             # 总开关: false = 不生成远景植被.
+            # Master switch: false = no distant vegetation.
             enabled = true
             # 异步: 同 [structure].async.
+            # Async: same as [structure].async.
             async = true
             # 参与的生成步 (合法值见下方, 大小写不敏感).
+            # Decoration steps to run (valid values below, case-insensitive).
             # 默认 = 植被 + 顶雪 (树/花/草/蘑菇/雪盖).
+            # Default = vegetation + top snow (trees/flowers/grass/mushrooms/snow cover).
             # 合法值: raw_generation, lakes, local_modifications, underground_structures,
             #   surface_structures, strongholds, underground_ores, underground_decoration,
             #   fluid_springs, vegetal_decoration, top_layer_modification
             # 空数组 = 关闭远景植被.
+            # Empty array = disables distant vegetation.
             decoration_steps = ["vegetal_decoration", "top_layer_modification"]
             # 档位上限: 更远的档位不跑远景植被.
+            # Detail level cap: farther levels run no distant vegetation.
             # 默认 0 = 只最近的档位 (更远的档位一格对应的地太宽, 放不下单格植物).
+            # Default 0 = nearest level only (farther levels span too much ground for single-block plants).
             decoration_max_detail_level = 0
             # 高度修正: 提前查好该处的地面高度, 植物放到真实高度上
+            # Height fix: look up the true ground height beforehand and place plants at it
             # (修远景植被的方格状错位和错位的树); false = 关闭, 回到旧算法.
+            # (fixes grid-shaped offsets and misplaced trees at distance); false = off, back to the old algorithm.
             decoration_prefetch = true
             # 水面判定: 放植物前先查此处是否有水 (修湖上浮树浮花);
+            # Water check: probe for water before placing plants (fixes floating trees/flowers on lakes);
             # false = 关闭. 依赖高度修正, 该项关闭时本项无效.
+            # false = off. Requires the height fix; with that off this switch does nothing.
             decoration_water_background = true
             """;
 }
