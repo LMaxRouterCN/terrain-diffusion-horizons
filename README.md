@@ -36,7 +36,7 @@ TDH（本项目）的 LOD 默认先生成地形，最快；同时异步生成地
 
 ## 依赖与版本
 
-1.1.0 起为多版本矩阵：1.20.1 / 1.21.1 / 1.21.11 三个版本，1.20.1 出 fabric + forge，1.21.x 出 fabric + neoforge，共六个节点。Distant Horizons 3.3.3 全节点共用。Terrain Diffusion 侧需要 [LMaxRouterCN 的 terrain-diffusion-plus fork](https://github.com/LMaxRouterCN/terrain-diffusion-plus)（上游 [derekvawdrey/terrain-diffusion-plus](https://github.com/derekvawdrey/terrain-diffusion-plus)），已发布 1.20.1 / 1.21.1 / 1.21.11；原版 Terrain Diffusion 也能运行，但进入降级模式（无河流水面 / 群系色调），且仅 1.21.1 与 1.21.11 有原版实证，1.20.1 未验证。实测环境为 1.20.1 Forge。
+1.1.0 起为多版本矩阵：1.20.1 / 1.21.1 / 1.21.11 三个版本，1.20.1 出 fabric + forge，1.21.x 出 fabric + neoforge，共六个节点。Distant Horizons 3.3.3 全节点共用。Terrain Diffusion 侧需要 [LMaxRouterCN 的 terrain-diffusion-plus fork](https://github.com/LMaxRouterCN/terrain-diffusion-plus)（上游 [derekvawdrey/terrain-diffusion-plus](https://github.com/derekvawdrey/terrain-diffusion-plus)），已发布 1.20.1 / 1.21.1 / 1.21.11；原版 Terrain Diffusion 也能运行，但进入降级模式（无河流水面 / 群系色调）。实测环境为 1.20.1 Forge。
 
 | 节点 | Minecraft | 加载器 | Distant Horizons | Terrain Diffusion |
 | ---- | --------- | ------ | ----------------- | ----------------- |
@@ -262,7 +262,7 @@ No mixins, no Access Transformers; DH via its public API, TD via a reflection br
 
 ## Dependencies
 
-Since 1.1.0 TDH ships a multi-version matrix: 1.20.1 / 1.21.1 / 1.21.11, with fabric + forge on 1.20.1 and fabric + neoforge on 1.21.x — six nodes in total. Distant Horizons 3.3.3 is shared across all nodes. On the Terrain Diffusion side, [LMaxRouterCN's terrain-diffusion-plus fork](https://github.com/LMaxRouterCN/terrain-diffusion-plus) (upstream: [derekvawdrey/terrain-diffusion-plus](https://github.com/derekvawdrey/terrain-diffusion-plus)) is required; it publishes 1.20.1 / 1.21.1 / 1.21.11. Upstream Terrain Diffusion also runs, in degraded mode (no river water surface / biome tint), verified on 1.21.1 and 1.21.11 only; 1.20.1 is untested there. Tested setup: 1.20.1 Forge.
+Since 1.1.0 TDH ships a multi-version matrix: 1.20.1 / 1.21.1 / 1.21.11, with fabric + forge on 1.20.1 and fabric + neoforge on 1.21.x — six nodes in total. Distant Horizons 3.3.3 is shared across all nodes. On the Terrain Diffusion side, [LMaxRouterCN's terrain-diffusion-plus fork](https://github.com/LMaxRouterCN/terrain-diffusion-plus) (upstream: [derekvawdrey/terrain-diffusion-plus](https://github.com/derekvawdrey/terrain-diffusion-plus)) is required; it publishes 1.20.1 / 1.21.1 / 1.21.11. Upstream Terrain Diffusion also runs, in degraded mode (no river water surface / biome tint). Tested setup: 1.20.1 Forge.
 
 | Node | Minecraft | Loader | Distant Horizons | Terrain Diffusion |
 | ---- | --------- | ------ | ---------------- | ----------------- |
