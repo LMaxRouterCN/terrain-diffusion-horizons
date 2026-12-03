@@ -71,8 +71,9 @@ public final class TdStructureAssembleCore implements LaneCore {
         if (ctx == null) {
             return List.of(); // 未装配 (非 TD 世界 / 装配失败): 静默空载荷
         }
-        // [L4] 装饰门控 (决策⑤): API 级 detailLevel <= 配置门 + 步集非空 (装配失败/步集空 = no-op)
-        boolean decorate = detailLevel <= TdConfig.get().decorationMaxDetailLevel
+        // [L4] 装饰门控: 只最近档位 dl0 (决策⑤原默认 0 收为硬编码) + 步集非空 (装配失败/步集空 = no-op)
+        // [长期记忆: 211] 2026-12-03 max 裁决: 配置键 decoration_max_detail_level 整删 (>0 = 静默死区, 负数关闭与空步集冗余)
+        boolean decorate = detailLevel == 0
                 && ctx.decorationSteps().length > 0;
         // region chunk 界 (与 SpreadCore.compute 同式; 数据源边长 2^(dl+2) chunk)
         int shift = detailLevel + 2;

@@ -76,8 +76,7 @@ TDH 针对 DH 3.3.3 开发并实测通过。其余版本未测试。
 | `structure.surface_blend_depth`        | `3`                                                | 埋地结构表面染色深度，只对会改造地表的结构（路/农田等）生效；负数 = 关闭             |
 | `features.enabled`                     | `true`                                             | 远景植被总开关（上面的花草色斑是独立开关，不受此项影响）                             |
 | `features.async`                       | `true`                                             | 同 structure.async                                                                   |
-| `features.decoration_steps`            | `["vegetal_decoration", "top_layer_modification"]` | 参与远景植被的生成步（合法值见配置文件注释，大小写不敏感）；空数组 = 关闭植被        |
-| `features.decoration_max_detail_level` | `0`                                                | 负数 = 关闭远景植被；调大无效果（当前仅最近档位有数据）                              |
+| `features.decoration_steps` | `["vegetal_decoration", "top_layer_modification"]` | 参与远景植被的生成步（合法值见配置文件注释，大小写不敏感）；空数组 = 关闭植被；植被固定只在最近档位渲染（更远档位一格对应地面太宽，放不下单格植物） |
 | `features.decoration_prefetch`         | `true`                                             | 高度修正：修远景植被的方格状错位和错位的树；false = 关闭修正                         |
 | `features.decoration_water_background` | `true`                                             | 水面判定：修湖上浮树浮花；依赖上一项（高度修正）                                     |
 
@@ -109,7 +108,6 @@ surface_blend_depth = 3
 enabled = true
 async = true
 decoration_steps = ["vegetal_decoration", "top_layer_modification"]
-decoration_max_detail_level = 0
 decoration_prefetch = true
 decoration_water_background = true
 ```
@@ -302,8 +300,7 @@ Config file: `config/terrain-diffusion-mc/terrain-diffusion-horizons.toml` (gene
 | `structure.surface_blend_depth`        | `3`                                                | Buried-structure recolor depth, only for structures that reshape the surface (roads, farmland); negative = off                  |
 | `features.enabled`                     | `true`                                             | Distant vegetation master switch (flower speckle above has its own switch)                                                      |
 | `features.async`                       | `true`                                             | Same as `structure.async`                                                                                                       |
-| `features.decoration_steps`            | `["vegetal_decoration", "top_layer_modification"]` | Generation steps to run (valid values in the config file comments, case-insensitive); empty array disables vegetation           |
-| `features.decoration_max_detail_level` | `0`                                                | Negative = disables vegetation; raising it does nothing (only the nearest detail level gets data currently)                     |
+| `features.decoration_steps` | `["vegetal_decoration", "top_layer_modification"]` | Generation steps to run (valid values in the config file comments, case-insensitive); empty array disables vegetation; vegetation renders only at the nearest detail level (farther levels span too much ground for single-block plants) |
 | `features.decoration_prefetch`         | `true`                                             | Height fix: fixes grid-shaped artifacts and misplaced trees at distance; false = off                                            |
 | `features.decoration_water_background` | `true`                                             | Water check: fixes trees and flowers floating on lakes; needs the height fix on                                                 |
 
@@ -335,7 +332,6 @@ surface_blend_depth = 3
 enabled = true
 async = true
 decoration_steps = ["vegetal_decoration", "top_layer_modification"]
-decoration_max_detail_level = 0
 decoration_prefetch = true
 decoration_water_background = true
 ```

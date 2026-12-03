@@ -91,8 +91,6 @@ public final class TdConfig {
     /** [L4] 装饰步集: GenerationStep.Decoration 枚举名表 (装配期解析, 大小写不敏感; 空/全 miss = 装饰 no-op).
      *  默认步集 A (决策①): 植被 + 顶雪 — LOD 可见层; 矿/湖/泉类步对 LOD 无益不入. */
     public List<String> decorationSteps = List.of("vegetal_decoration", "top_layer_modification");
-    /** [L4] 装饰门控 (决策⑤, API 级档位): detailLevel > 此值的 region 不跑装饰 (0 = 只 dl0, 与地形车道同档). */
-    public int decorationMaxDetailLevel = 0;
 
     /** [L4·排障] 装饰窗 heightmap prefetch (方案1): far-lookup 会话外预取并驻留, 装饰期
      *  mixin 高度查询走 resident 真值 (修方格错树); false = 回退旧近似路径 (且无水背景数据). */
@@ -178,7 +176,6 @@ public final class TdConfig {
             cfg.decorationSteps = stepList.stream()
                     .filter(String.class::isInstance).map(String.class::cast).toList();
         }
-        cfg.decorationMaxDetailLevel = c.getOrElse(List.of("features", "decoration_max_detail_level"), 0);
         // [L4·排障] 方案1/2 开关 (缺键/类型不符 = 默认 true)
         cfg.decorationPrefetch = c.getOrElse(List.of("features", "decoration_prefetch"), Boolean.TRUE);
         cfg.decorationWaterBackground = c.getOrElse(List.of("features", "decoration_water_background"), Boolean.TRUE);
@@ -280,11 +277,6 @@ public final class TdConfig {
             # 空数组 = 关闭远景植被.
             # Empty array = disables distant vegetation.
             decoration_steps = ["vegetal_decoration", "top_layer_modification"]
-            # 档位上限: 更远的档位不跑远景植被.
-            # Detail level cap: farther levels run no distant vegetation.
-            # 默认 0 = 只最近的档位 (更远的档位一格对应的地太宽, 放不下单格植物).
-            # Default 0 = nearest level only (farther levels span too much ground for single-block plants).
-            decoration_max_detail_level = 0
             # 高度修正: 提前查好该处的地面高度, 植物放到真实高度上
             # Height fix: look up the true ground height beforehand and place plants at it
             # (修远景植被的方格状错位和错位的树); false = 关闭, 回到旧算法.
