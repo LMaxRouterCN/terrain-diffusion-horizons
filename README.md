@@ -122,6 +122,10 @@ gradlew buildAndCollect
 
 产物收进根 `build/libs/`（六节点 dev jar 各一份）。需要 JDK 25 跑 Gradle、JDK 17 与 21 做节点编译；toolchain 解析只认 `org.gradle.java.installations.paths`（逗号分隔、正斜杠），写进 `%USERPROFILE%\.gradle\gradle.properties` 最稳。**别把 32 位 JDK 混进 paths**：管线里反编译步骤固定 `-Xmx4G`，32 位 JVM 在那里炸出一句高度误导的 `The specified size exceeds the maximum representable size`——那是寻址上限，不是参数写错。
 
+**Gradle 本体的 JVM 跟着 `JAVA_HOME` 走，paths 列表管不到它**：daemon 起在 `JAVA_HOME` 指向的 JVM 上。若那是个低于 25 的 JDK（常见的 17），构建死在 `settings.gradle.kts` 的插件解析阶段——stonecutter 插件要 JVM 25+，低版本 daemon 上直接解析失败；把 25 写进 paths 也救不了这一步，那个列表只喂给节点编译的 toolchain。构建前 `set JAVA_HOME=<JDK 25 路径>`，或命令行 `-Porg.gradle.java.home=<路径>` 硬压——后者优先级压过一切 properties。
+
+**paths 漏列哪个版本，foojay 就会试图在线下载哪个**：`settings.gradle.kts` 挂着 `org.gradle.toolchains.foojay-resolver-convention`，toolchain 出现缺口时它默认去 api.foojay.io 拉一个回来。在到不了 foojay 的网络上，这就是卡到超时的死等——Resolve 阶段长时间无输出，最后连接失败。17 / 21 / 25 三个版本都列进 paths，缺口不存在，foojay 就永远不会被触发。
+
 ### maven.neoforged.net 不可达的网络
 
 症状：`Could not resolve net.neoforged:...`，或 NFRT 进程死于该域的连接重置。三件套：
@@ -343,6 +347,10 @@ gradlew buildAndCollect
 ```
 
 Artifacts land in the root `build/libs/` (one dev jar per node). JDK 25 runs Gradle; node compilation needs JDK 17 and 21. Toolchain resolution trusts `org.gradle.java.installations.paths` (comma-separated, forward slashes) — spell them out in `%USERPROFILE%\.gradle\gradle.properties`. **Keep 32-bit JDKs out of that list**: the pipeline's decompile step pins `-Xmx4G`, and a 32-bit JVM dies there with a deeply misleading `The specified size exceeds the maximum representable size` — that is the address-space ceiling, not a typo in the flag.
+
+**Gradle's own JVM follows `JAVA_HOME` — the paths list does not govern it**: the daemon starts on whatever `JAVA_HOME` points to. If that is a JDK below 25 (17 is the common case), the build dies in the `settings.gradle.kts` plugin-resolution stage — the stonecutter plugin needs JVM 25+ and fails to resolve on a lower daemon; listing 25 in paths does not save this step, that list only feeds the node-compilation toolchains. `set JAVA_HOME=<path to JDK 25>` before building, or pin it on the command line with `-Porg.gradle.java.home=<path>` — the latter overrides every other property source.
+
+**Whatever version the paths list omits, foojay will try to download online**: `settings.gradle.kts` carries the `org.gradle.toolchains.foojay-resolver-convention`; when a toolchain gap appears it defaults to fetching one from api.foojay.io. On networks that cannot reach foojay, that is a stall until timeout — the Resolve stage goes silent for a long stretch and ends in connection failures. List all three (17 / 21 / 25) in paths and no gap appears, so foojay never fires.
 
 ### Networks where maven.neoforged.net is unreachable
 
