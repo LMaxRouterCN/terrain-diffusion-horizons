@@ -841,10 +841,8 @@ Modrinth API 用 get 指令裸拉会撑爆上下文(2026-11-27 TDH迁移时实�
 tag: API坑, Modrinth, 坑
 <!-- END:179 -->
 <!-- ID:180 -->
-TDF (LMaxs Terrain Diffusion fork) 状态模型 (max 2026-11-27 口述): TDF 非整块冻结,按版本分支走 — fork 新功能面 (RiverTerrainData 水系/begin-endFarLookup/TerrainBiomeRegistry keyForIndex/isTerrainDiffusionWorldActive) 只存在于 1.20.1-forge 分支; 其他版本分支仍有 bug 且无这些新功能; max 自述"我也说不清楚",按运行期探测对待。
-设计含义: TDH 桥哨兵 = LocalTerrainProvider$RiverTerrainData 类存在性; TDF 其他分支装了 → 哨兵缺失 → 自动原版路 = 正确行为 (该分支本无水系)。哨兵自治覆盖: 原版各版本/TDF其他分支/TDF未来回填/水文将来进原版。
-README 宿主推荐表 (落文档时用): 1.20.1-forge = 原版2.3.0 或 TDF (TDF有河流); 其余五节点 = 推荐原版 2.3.0 (TDF 其他分支有 bug)。
-tag: tdf状态, terrain-diffusion-fork, TDH项目, td情报
+TDF (LMaxs Terrain Diffusion fork) 状态模型 (max 2026-11-27 口述, 2026-12-03 勘误): TDF 非整块冻结, 按版本节点走 — fork 新功能面 (RiverTerrainData 水系/begin-endFarLookup/TerrainBiomeRegistry keyForIndex/isTerrainDiffusionWorldActive) 只存在于 1.20.1-forge 版本 (2026-12-03 max 澄清原话「1.20.1-forge就是1.20.1-forge版本」= versions 目录节点, LMax-master 单分支多版本布局, 非 git 分支; 远端 11 分支无 1.20.1-forge 名, 零 release 零 tag); 其他版本节点仍有 bug 且无这些新功能; max 自述「我也说不清楚」, 按运行期探测对待。设计含义: TDH 桥哨兵 = LocalTerrainProvider$RiverTerrainData 类存在性; TDF 其他版本装了 → 哨兵缺失 → 自动原版路 = 正确行为 (该版本本无水系)。哨兵自治覆盖: 原版各版本/TDF其他版本/TDF未来回填/水文将来进原版。README 宿主推荐表: 1.20.1-forge = 原版2.3.0 或 TDF (TDF有河流); 其余五节点 = 推荐原版 2.3.0。
+tag: tdf状态，terrain-diffusion-fork，TDH项目，td情报
 <!-- END:180 -->
 <!-- ID:181 -->
 长期待办两条 (max 2026-11-27 指定, 涉及 TDF 与 TDH 两项目联动):
@@ -951,3 +949,66 @@ tag: git, 坑, API坑, tdh项目, 分支策略
 2026-12-02 TDH CI actions 全系升级案 (max "顺手升了"): build.yml + release.yml 的 action 从 v4 全部升到各自当前主线 — checkout v4→v7(7.0.1), setup-java v4→v6(6.3.0), gradle/setup-gradle v4→v6(6.4.1), upload-artifact v4→v7(7.0.2)。git-cliff-action 留 v4 (实查 latest = v4.9.1, v4 主线仍活跃维护, @v4 引用自动跟 v4 系最新)。要点: ① GitHub Node20 弃用警告建议"迁移 v5"是下限不是目标, 实查各家 latest 直上当前主线 ② 基础参数 (java-version/distribution/path/name) 跨主版本零迁移成本 ③ 第五跑 run 46776252252 success 4m26s, ANNOTATIONS 区彻底消失 = Node20 + setup-java v4 双警告清零的实证 ④ release.yml 的升级无独立实证路径 (tag 触发), 靠与 build.yml 同参同构背书。
 tag: tdh项目, CI, 坑, 教训
 <!-- END:205 -->
+<!-- ID:206 -->
+2026-12-02 结案: TDH README 编译文档任务全程案卷。
+【背景】maven.neoforged.net 本地 SNI 阻断, 1.20.1-forge (legacyforge) 冷构建死链。
+【probe 链 2d→2p 十一发死点史+解法】2d Gradle解析NFRT死(moddev-gradle走死仓)→2f Toolchain死(paths含坏JDK)→2g NFRT下载mcp_config死→2i mergetool死→2j annotations死→2k 32位Temurin17拒收-Xmx4G报"exceeds the maximum representable size"(文案误导实为寻址上限; "OpenJDK Client VM...emulated-client"=32位特征)→2l 1.20.1-forge真冷链绿2m10s→2m 六节点buildAndCollect绿55s→2o 1.21.1真冷绿1m56s→2p 1.21.11真冷绿2m22s。全部 DL 行空=预填全命中。
+【核心结构知识】NFRT(moddev下createMinecraftArtifacts独立进程)缓存=<GRADLE_USER_HOME>\caches\neoformruntime\{artifacts=输入件, intermediate_results=节点输出}。1.20.1-forge: NFRT 自拉 mcp_config+forge工具组→需预填5件(mcp_config 1.74MB/mergetool 2.6KB/FART 0.44MB/forgeflower 0.87MB/annotations 30KB, URL=neoforged.forgecdn.net/releases/+maven相对路径)。1.21.x neoforge: 工具件经Gradle层解析(forgecdn覆盖)后注入NFRT(--artifact-manifest机制)→零预填。decompile 函数 jvmargs 仅 -Xmx4G。
+【三件套配方】①build脚本内建forgecdn仓(零操作) ②TD_MIRROR=1+gradlew -I scripts/td-mirror.init.gradle(摘死仓+头插maven-mirror/, 伞pom全网无镜像; 可复制到init.d/常驻) ③仅forge节点预填NFRT缓存5件。代理网络无视一切。
+【落地】README 双语编译章节(CN L129/EN L361)+四处反射句勘误(L43/L133→L168/L240→L275/L330→L400: 无反射→DH公开API+TD反射桥TdHostBridge, init期Class.forName探测+MethodHandle一次性解析); build.forge/neoforge头注释勘误(旧"仅CI"作废)。commit ca6568a(构建38files)+b3c6201(docs)+围栏修复件。CI第六跑2m14s绿。
+【坑链全录】$HOME只读/PS单引号串t字面/replace内容模式→行号模式/zulu-25在E:\Java根/误写C:\Users\LLL95\gradle.properties已清理/回读验证查字符码/预填按组猜必漏→全树差集/32位JDK混杂paths/exec裸三反引号污染解析($变量被吞)/replace转义围栏后端吃反引号留孤行\→写围栏用exec [char]0x60拼接直写。
+tag: tdh项目, 构建配方, 案卷, 结案, 构建坑
+<!-- END:206 -->
+<!-- ID:207 -->
+PokerAgent 写代码围栏坑 (2026-12-02): 往文件里写三反引号围栏不能走 replace 载荷——转义写法 \
+在老后端会被吃掉反引号只留孤行 "" (文件里渲染坏, 且残留检查正则若只查 ``` 会漏检孤行)。正确姿势: exec 里 bt=[char]0x60;bt=[char]0x60;bt=[char]0x60;trip="btbtbtbtbt"拼接,定位行号后[IO.File]::WriteAllLines直写。同族坑:exec代码块里出现裸三反引号会污染指令解析,bt" 拼接, 定位行号后 [IO.File]::WriteAllLines 直写。同族坑: exec 代码块里出现裸三反引号会污染指令解析,bt"拼接,定位行号后[IO.File]::WriteAllLines直写。同族坑:exec代码块里出现裸三反引号会污染指令解析, 变量全体被吞、验证段报废。两坑合用结论: 围栏字符一律 [char]0x60 拼接, 不在 cmd 载荷里出现字面三反引号。
+tag: 坑, PokerAgent, replace指令, exec指令
+<!-- END:207 -->
+<!-- ID:208 -->
+2026-12-03: TDH v1.1.1 发布完成。commit 91d1f83(stonecutter分支), GitHub Release v1.1.1 六资产(1.20.1 fabric/forge, 1.21.1 fabric/neoforge, 1.21.11 fabric/neoforge), 内容=纯文档配置打磨零功能变更。定版构建配方: 在线模式+TD_MIRROR=1+JAVA_HOME=zulu-25+MOD_IS_RELEASE=true, 六节点 :node:build; --offline 必败(缺 neoform-runtime:2.0.31)。Stonecutter 节点产物在 versions/<节点>/build/libs, root build/libs 仅 buildAndCollect 汇总(找产物别去root)。发布配方: commit消息走 -F UTF8文件防GBK; gh release create <tag> <六jar> --target stonecutter。Modrinth 开启条件(未来): repo 三变量 PUB_MODRINTH_ENABLE/TOKEN/PROJECT_ID + release.yml env 补透传(现只传GITHUB_*), .env.template 也缺三键; CF 无现成 gate 需新增逻辑。
+tag: TDH项目, 发布闭环, 里程碑, terrain-diffusion-horizons, 构建坑
+<!-- END:208 -->
+<!-- ID:209 -->
+2026-12-03 PokerAgent cmd块解析坑案卷: 本会话4次整块未解析(3×多行exec, 1×两单行指令挤一块), 失败块共同点: 要么与单行指令同消息混排, 要么括号被我写坏, 无法完全归因其一。可靠模式(多次复现): 每命令独立一块+全角括号逐字慢写+多行exec不与单行指令同消息混排(只与remember/memory等多行块同发)。操作纪律: ①单行指令一命令一块 ②多行exec单独发 ③所有【】括号全角。指南称同一cmd块内多行单行指令合法, 本后端实证存疑。
+tag: exec指令，PokerAgent, 坑
+<!-- END:209 -->
+<!-- ID:210 -->
+2026-12-03 TDH README 内容层验证全案结案: 配置注释18键三方零偏差全过; README主体全过(28类七包/版本矩阵/降级机制/双语一致); 三处依赖章节问题全部处置完毕: ①实证句「仅1.21.1/1.21.11有原版实证」无案卷依据, max确认没测过→已删(双语两处, commit 3d11622) ②「fork已发布1.20.1/1.21.1/1.21.11」与仓库实态不符(零release零tag)→改措辞「源码在LMax-master分支(覆盖三版本),暂未发布jar,需自行构建」(双语两处, commit f6499a7, 两commit均推stonecutter分支) ③表TD列2.3.0口径维持(max拍板不用管, fork jar实为230.1.x.0仅作知悉)。悬点: fork仓库自身README有无构建说明未验证, 玩家「自行构建」链路能否走通待观察。旧待决: Modrinth上否/D:\temp清否。降级模式句有据: 哨兵=RiverTerrainData类存在性(记忆180)。
+tag: TDH项目，terrain-diffusion-horizons，README，勘误，发布闭环，案卷
+<!-- END:210 -->
+<!-- ID:211 -->
+2026-12-03 TDH三方文档核查裁决(README vs 配置文件注释)：18键默认值三方全一致，无一处对错冲突，三处表述差均为"各说一半"： ①useBiomeSurface内存口径——真实基准 520MB(开)vs 150MB(关) TEST实测，出处仅在 TdDhWorldGenerator.java L167 代码注释，两份玩家文档各说一半(配置注释只写false侧150MB, README只写"省内存")；②false 时花草色斑连带失效——README有此句/配置注释漏写(代码链已验证：biomeIdx null→fallbackStyle 构造 flower=null→L306 gate 不过)；③decoration_max_detail_level 调大无效——门控(AssembleCore L75 detailLevel<=max)本身放行，"无效果"根因在数据层只对最近档位供数据(此条靠2026-11-26核查记忆背书，数据层钳制未亲自验证，TdBiomeDecorator 搜索空手是待查悬点)。修复方案A(内存+连锁写全双语约6处)待max拍板。
+tag: TDH项目，terrain-diffusion-horizons, td情报，勘误，内存
+<!-- END:211 -->
+<!-- ID:212 -->
+2026-12-03 replace -s 缩进继承陷阱新变体 (167/207 同族): -s 模式的"新内容自动继承原文本块第一行缩进"是前置叠加而非对齐 — 新文本若已带正确缩进则翻倍 (实证: 字段 4→8 空格, 模板注释 12→24, 门控块 8→16)。语义零变 (Java 对缩进无感) 编译照绿, 唯一暴露途径 = commit 前 git diff 目检。铁律: ①-s 模式的新文本一律裸写不带缩进, 让继承机制补; ②或直接走 -l 行号模式 (原样写入, 无任何魔法, 验证过不继承); ③Java 改动 commit 前必须过一遍 diff 目检缩进列。
+tag: replace指令, 坑, 技巧, PokerAgent
+<!-- END:212 -->
+<!-- ID:213 -->
+2026-12-03 max 裁决整删配置键 decoration_max_detail_level: 原有效值域仅两档(负=关,0=默认), >0 静默死区且负数关闭与空步集冗余(三条关闭路冗余)。门控 AssembleCore 收硬编码 detailLevel==0 (与原默认全等价)。commit 7571093, 分支 stonecutter。README 中"植被仅最近档位渲染"事实折入 decoration_steps 行说明。将来 dl1+ 有数据时可重新引入(加键成本三处机械改动, 零迁移)。本键删后玩家关植被唯一正路 = decoration_steps = []。
+tag: TDH项目, terrain-diffusion-horizons, 架构决策, 配置
+<!-- END:213 -->
+<!-- ID:214 -->
+2026-12-03 max 裁决: 配置键 structure.column_segments 整删, 列段折叠段数上限彻底取消。max 原话: "column_segments不要了,让他完全还原" + "相当于最大值" — 即无上限=完全还原, 吞底分支(名额尽吞底/块色保持段首)永不触发, 每次异块都开新段。曾设 column_segments=1 复现旧单段行为的玩家失去该回滚路径 (max 以完全还原优先拍板)。旧 toml 残留键静默忽略。将来若需性能节流可重新引入上限键。
+tag: TDH项目, terrain-diffusion-horizons, 架构决策, 配置
+<!-- END:214 -->
+<!-- ID:215 -->
+2026-12-03 二次更正(exec回执/执行可靠性案卷): ①长脚本静默截断实证 — R1/R4 两次 ~26行级脚本前段落盘/后段丢失, 与内容无关(反引号/env/编译输出三论均证伪); 可靠阈值经验: ≤20行短脚本+replace行号模式+read行号模式 100%送达, 长脚本一律拆微步。②回执超80k拒发≠脚本未执行(被拒轮写操作事后read证实落盘), 拒发与截断为两个独立现象, 根因均黑盒。③框架进程清理机制(实锤, 回执原文: "任务结束后仍有3个后台进程存活(如gradle daemon), 已随任务一并终止, 下次构建将冷启动"): Start-Process 不带-Wait 的后台进程活不过任务结束, 后台编译方案死; 同步长任务若超时配置不足也会被杀(超时值待查start配置)。可靠协议定稿: 文件编辑=replace行号模式(框架原生, 转义还原正常, 幂等重发无害); 验证=read行号模式(8轮全胜); 长时编译=脱离框架进程树(schtasks 系统计划任务)或同步+输出重定向日志+回执仅EXIT尾行。④gradle daemon 被框架杀=下次构建冷启动更慢。
+tag: PokerAgent, exec指令, 坑, 构建坑, 技巧
+<!-- END:215 -->
+<!-- ID:216 -->
+2026-12-03 column_segments 删键案全程闭环: commit 64d716b(删除配置项 column_segments, TdConfig三段+AssembleCore columnTop简化+README中英各三处+GOAL-PLAN变更注, 4 files +15/-35, 分支stonecutter已push); 段数上限取消=每处异块切新段完全还原, 吞底分支退场, 老配置残留键静默忽略。同日任务②: README 编译章节补两坑已落盘(中英各一段, 粗体引导仿32位警告风格, maven节后移): 坑A=Gradle daemon JVM跟JAVA_HOME走(paths管不到, 注册表Machine级=zulu-17, 落17则settings层stonecutter插件[JVM25+]解析死, 修法set JAVA_HOME或-Porg.gradle.java.home硬压, 细节见记忆201/191); 坑B=paths漏列版本→foojay-resolver-convention(settings.gradle.kts:20)去api.foojay.io在线下载, 到不了的网络卡到超时, 修法17/21/25列全。两坑此后以README为准, 不再重复本案卷。构建绿灯: BUILD SUCCESSFUL in 14s EXIT=0。旧悬未销: Modrinth发布链路(repo三变量)/D:\temp\fork构建链路。
+tag: TDH项目, terrain-diffusion-horizons, 案卷, 结案
+<!-- END:216 -->
+<!-- ID:217 -->
+v1.2.0发版闭环(2026-12-03晚): 内容=两删键(decoration_max_detail_level静默死区键+column_segments段数上限)+三笔README文档改动。链路: stonecutter.properties.toml L10版本bump+changelog-notes/1.2.0.md(双语发布注记, gh --notes-file源)→发版commit d3c6318已推送→schtasks计划任务发射bat(六节点单次gradle调用统一jar时间戳, env=JAVA_HOME=zulu-25/TD_MIRROR=1/MOD_IS_RELEASE=true/GRADLE_USER_HOME=F:/MOVED/.gradle)→BUILD SUCCESSFUL 32s EXIT=0→gh release create v1.2.0六jar --target stonecutter --title 'v1.2.0: 配置键清理 / config key cleanup'→清场(schtasks删+D:\temp四件临时文件删)。根CHANGELOG.md一行桩不手动维护, CI git-cliff在tag出现时自动填。悬案不变: ①Modrinth发布链路(repo三变量+release.yml透传+.env.template补键) ②D:\temp\fork(td案)构建链路, 均待max裁决。
+tag: 发布闭环, TDH项目, 里程碑, 结案
+<!-- END:217 -->
+<!-- ID:218 -->
+v1.2.1发版闭环(2026-12-03夜): 内容=纯美术: logo.jpg入库根目录(500x500, README备用+Modrinth/CF封面原图)+转码PNG覆盖pack.png(System.Drawing转码, 101KB)+零功能变更。commit 096c142已push。链路同v1.2.0配方。钉死事实: ①根目录此前无pack.png(git create mode实证), 此前toml icon="pack.png"是悬空引用(或构建链从别处取图)——本次净新增 ②logo源F:\Pictures\edit\logo.jpg ③jar内icon条目验证结果见本案卷(回执判读)。教训: 断言'旧文件存在'前先ls-files实证, 想=错。悬案不变: Modrinth/CF发布链路(repo三变量+release.yml透传+.env.template补键)+D:\temp\fork(td案)构建链路, 均待max裁决。GitHub social preview需网页端手动传(Settings->Social preview), API/CLI无此端点。
+tag: 发布闭环, TDH项目, 里程碑, 结案, 配置
+<!-- END:218 -->
+<!-- ID:219 -->
+2026-12-03夜: Modrinth与CurseForge双平台上传v1.2.1完成(max手动网页上传, 源F:\Download\六jar, 已在仓库release同步)。两平台状态: 审核中(结果未知, 次日需查)。悬案①Modrinth/CF发布链路: 以手动网页方式落定, 后续版本是否自动化未决。此为TDH首次双平台发布。
+tag: TDH项目, 悬案, 发布闭环, 里程碑
+<!-- END:219 -->
